@@ -96,7 +96,8 @@ function show(){
  $("#lists").replaceChildren(...set.map((l,n)=>el("img",{src:l.img,alt:l.name,loading:"lazy",onclick:()=>open_(set,n)})));
 }
 function subs(){const list=[...new Set(cat==="예약"?D.items.filter(i=>i.res).map(i=>i.rsub):D.items.filter(i=>!cat||i.cat===cat).map(i=>i.sub))];$("#sub").replaceChildren(el("option",{value:"",textContent:"종류 전체"}),...list.map(s=>el("option",{value:s,textContent:s})))}
-["",...C.cats].forEach(c=>$("#cats").append(el("button",{textContent:c==="예약"?"예약주류":c||"전체",className:c?"":"on",value:c,onclick:e=>{cat=c;[...$("#cats").children].forEach(b=>b.classList.toggle("on",b===e.target));subs();show()}})));
+["",...C.cats].forEach(c=>$("#cats").append(el("button",{textContent:c==="예약"?"예약주류":c||"전체",className:c?"":"on",value:c,onclick:()=>{if(cat===c)return;setCat(c);history.pushState({cat:c},"")}})));
+function setCat(c){cat=c;[...$("#cats").children].forEach(b=>b.classList.toggle("on",b.value===c));subs();show()}
 ["#sub","#range","#stock","#sort"].forEach(s=>$(s).onchange=show);$("#q").oninput=show;
 function info(i){if(!i.id)return[];const out=[el("b",{textContent:i.name}),el("br"),el("span",{className:"sm",textContent:i.price!=null&&i.normal&&i.price<i.normal?"12월 행사가":"판매가"}),el("span",{className:"big",textContent:priceText(i)})];
  if(i.normal&&i.price!=null&&i.price<i.normal)out.push(el("s",{textContent:"정상가 "+won(i.normal)}));
@@ -104,15 +105,17 @@ function info(i){if(!i.id)return[];const out=[el("b",{textContent:i.name}),el("b
  const extra=i.npay?"":[i.deal,i.pay].filter(Boolean).join(" · ");if(extra)out.push(el("span",{className:"sm",textContent:extra}));
  out.push(el("span",{className:"sm",textContent:[i.sold?"품절":i.only&&closed?"예약 마감":i.tag,resOn(i)?"예약 12/3 오전 9시 마감":"",i.npay?"N-Pay는 포켓CU 멤버십QR 스캔 · 1회 최대 2만원":""].filter(Boolean).join(" · ")}));return out}
 function draw(){const i=viewSet[viewAt];$("#vinfo").replaceChildren(...info(i));$("#vinfo").hidden=!i.id;$("#vimg").src=i.img;$("#vimg").alt=i.name;$("#vadd").hidden=!i.id||off(i)}
-function open_(set,n){viewSet=set;viewAt=n;draw();$("#view").hidden=false;document.body.style.overflow="hidden"}
-function close_(){$("#view").hidden=true;$("#cart").hidden=true;document.body.style.overflow=""}
+function overlay(name){$("#view").hidden=name!=="view";$("#cart").hidden=name!=="cart";document.body.style.overflow=name?"hidden":""}
+function open_(set,n){viewSet=set;viewAt=n;draw();overlay("view");history.pushState({cat,o:"view"},"")}
+function close_(){if(history.state&&history.state.o)history.back();else overlay("")}
+addEventListener("popstate",e=>{const st=e.state||{cat:""};if((st.cat||"")!==cat)setCat(st.cat||"");if(st.o==="view"&&viewSet.length){draw();overlay("view")}else if(st.o==="cart"){drawCart();overlay("cart")}else overlay("")});
 const step=d=>{viewAt=(viewAt+d+viewSet.length)%viewSet.length;draw()};
 $("#prev").onclick=()=>step(-1);$("#next").onclick=()=>step(1);$("#vclose").onclick=close_;$("#closeCart").onclick=close_;
 $("#vadd").onclick=()=>{const i=viewSet[viewAt];add(i.id,1);toast(i.name+" 담았어요")};
 let sx=null,sy=null;$("#view").addEventListener("touchstart",e=>{sx=e.touches.length===1?e.touches[0].clientX:null;sy=e.touches[0].clientY},{passive:true});
 $("#view").addEventListener("touchend",e=>{if(sx==null)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy))step(dx<0?1:-1);sx=null},{passive:true});
 addEventListener("keydown",e=>{if(e.key==="Escape")close_();if(!$("#view").hidden&&e.key==="ArrowLeft")step(-1);if(!$("#view").hidden&&e.key==="ArrowRight")step(1)});
-$("#openCart").onclick=()=>{drawCart();$("#cart").hidden=false;document.body.style.overflow="hidden"};
+$("#openCart").onclick=()=>{drawCart();overlay("cart");history.pushState({cat,o:"cart"},"")};
 $("#clear").onclick=()=>{cart={};save();drawCart()};
 async function clip(t){try{await navigator.clipboard.writeText(t);return true}catch(e){const a=el("textarea",{value:t});document.body.append(a);a.select();const ok=document.execCommand("copy");a.remove();return ok}}
 $("#copy").onclick=async()=>{if(!$("#msg").value)return toast("먼저 상품을 담아 주세요");toast(await clip($("#msg").value)?"복사했어요. 오픈톡에 붙여넣기":"문구를 길게 눌러 복사해 주세요")};
@@ -122,5 +125,6 @@ $("#yes").onclick=()=>{try{sessionStorage.setItem("age","1")}catch(e){}enter()};
 try{if(sessionStorage.getItem("age"))enter()}catch(e){}
 $("#title").textContent=C.title;$("#intro").textContent=C.intro+(closed?"\n예약이 마감됐어요.":"");$("#notice").textContent=C.notice||"";$("#notice").hidden=!C.notice;
 subs();show();drawCart();
-if(location.hash==="#reserve")[...$("#cats").children].find(b=>b.value==="예약").click();
+if(location.hash==="#reserve")setCat("예약");
+history.replaceState({cat},"");
 </script></body></html>
