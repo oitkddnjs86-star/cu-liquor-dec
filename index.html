@@ -1,5 +1,9 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow">
-<title>CU청주우미린중앙점 · 12월 주류</title><style>
+<title>CU청주우미린중앙점 · 12월 주류</title>
+<meta property="og:type" content="website">
+<meta property="og:title" content="📢 [공지] 12월 주류 안내 · CU청주우미린중앙점">
+<meta property="og:description" content="행사 12/1~12/31 · 예약주류 마감 12/3(목) 오전 9시 · 매장 수령(신분증) · 19세 미만 판매 금지">
+<meta property="og:image" content="https://oitkddnjs86-star.github.io/cu-liquor-dec/img/og_notice.jpg"><meta property="og:image:width" content="1600"><meta property="og:image:height" content="800"><style>
 *{box-sizing:border-box;margin:0;padding:0} [hidden]{display:none!important}
 body{background:#0e0b09;color:#f4efe6;font-family:system-ui,"Apple SD Gothic Neo",sans-serif;padding:0 14px 110px;text-align:center}
 h1{font-size:21px;margin:24px 0 6px;color:#e6c98a} h2{font-size:17px;margin:20px 0 4px;color:#e6c98a} p{font-size:13px;color:#bdb4a4;line-height:1.6}
@@ -26,6 +30,8 @@ textarea{width:100%;height:190px;background:#18130f;color:#f4efe6;border:1px sol
 #vinfo{width:100%;max-width:520px;background:#18130f;border:1px solid #d9b56d66;border-radius:12px;padding:10px 12px;line-height:1.5}
 #vinfo b{font-size:15px} #vinfo .big{font-size:22px;font-weight:800;color:#ffe3a1} #vinfo s{font-size:13px;color:#8d867a;margin-left:8px} #vinfo .np{font-size:19px;font-weight:800;color:#7ee2a8} #vinfo .sm{display:block}
 #gate{z-index:20;display:flex;flex-direction:column;gap:16px;align-items:center;justify-content:center;padding:24px}
+#help{max-width:520px;margin:10px auto;text-align:left;border:1px solid #d9b56d;border-radius:12px;background:#18130f;font-size:13px;line-height:1.65;color:#e6dfd2}
+#help summary{padding:11px 14px;font-weight:800;color:#e6c98a;cursor:pointer} #help>div{padding:0 14px 12px} #help h3{font-size:13px;color:#e6c98a;margin:10px 0 2px} #help ul,#help ol{padding-left:18px}
 footer{margin-top:30px;font-size:12px;color:#8f887a;line-height:1.7}
 #toast{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);background:#fff;color:#111;border-radius:20px;padding:8px 16px;font-size:13px;z-index:30;white-space:nowrap}
 </style></head><body>
@@ -34,6 +40,12 @@ footer{margin-top:30px;font-size:12px;color:#8f887a;line-height:1.7}
 <h1 id="title"></h1>
 <p id="intro" style="white-space:pre-line"></p>
 <p id="notice" hidden style="white-space:pre-line;color:#16110b;background:#e6c98a;border-radius:12px;padding:10px;margin:10px auto;max-width:520px;font-weight:700"></p>
+<details id="help"><summary>📌 이용 안내·유의사항 (꼭 읽어 주세요)</summary><div>
+<h3>예약하는 방법</h3><ol><li>상품에서 "담기"를 누르고 아래 "예약 담기"에서 수량 확인</li><li>"예약 문구 복사" → "오픈톡 열기" → 채팅창에 붙여넣기</li><li>받고 싶은 날을 적어서 보내기</li></ol>
+<h3>꼭 확인하세요</h3><ul><li><b>담기만으로는 예약되지 않아요.</b> 문구를 주류 오픈톡에 보내야 접수됩니다.</li><li>이 페이지에서는 주문·결제·배송이 되지 않아요.</li><li>주문자 본인이 신분증을 가지고 매장에 방문해 결제하고 받아 주세요.</li><li>19세 미만은 예약·구매할 수 없어요.</li></ul>
+<h3>예약주류</h3><ul><li>마감 12/3(목) 오전 9시 · 한정 수량</li><li>수량 확인 후 안내하며, 확보되지 않을 수 있어요.</li><li>입고일은 정해지는 대로 알려드려요.</li></ul>
+<h3>가격·결제</h3><ul><li>12월 행사: 12/1 ~ 12/31 · 매장 재고 소진 시 종료</li><li>담기 합계는 판매가 기준이고, 결제 할인은 매장에서 적용돼요.</li><li>상품마다 할인 결제수단이 달라요. 사진을 눌러 확인해 주세요.</li><li>와인 N-Pay 할인: 포켓CU 멤버십QR 스캔 후 네이버페이 포인트·머니 결제, 기간 내 5회, 1회 최대 2만원</li><li>재고·매장 상황에 따라 가격과 수량이 달라질 수 있고, 사진은 실제 상품과 다를 수 있어요.</li></ul>
+</div></details>
 <div class="row" id="cats"></div>
 <nav>
  <div class="row"><select id="sub" aria-label="종류"></select><select id="range" aria-label="가격대"><option value="">가격 전체</option><option value="0-10000">1만원 이하</option><option value="10001-30000">1~3만원</option><option value="30001-50000">3~5만원</option><option value="50001-100000">5~10만원</option><option value="100001-99999999">10만원 이상</option></select></div>
@@ -50,7 +62,7 @@ footer{margin-top:30px;font-size:12px;color:#8f887a;line-height:1.7}
  <p style="margin:12px 0 6px">아래 문구를 복사해 주류 오픈톡에 붙여넣어 주세요. 받고 싶은 날을 적어 주세요.</p>
  <textarea id="msg" aria-label="예약 문구"></textarea>
  <div class="row" style="margin-top:10px"><button class="primary" id="copy">예약 문구 복사</button><a class="btn" href="https://open.kakao.com/o/gHm24JXi" target="_blank" rel="noopener">오픈톡 열기</a><button id="clear">모두 비우기</button></div>
- <p style="margin-top:12px">이 화면은 예약 접수가 아니에요. 오픈톡에 보내야 접수되고, 결제와 수령은 매장에서 합니다.</p>
+ <p style="margin-top:12px">이 화면은 예약 접수가 아니에요. 오픈톡에 보내야 접수됩니다. 결제와 수령은 주문자 본인이 신분증을 가지고 매장에서 해 주세요.</p>
 </div></div>
 <div id="view" hidden><img id="vimg" alt=""><div id="vinfo"></div><div class="row"><button id="prev">이전</button><button class="primary" id="vadd">담기</button><button id="next">다음</button><button id="vclose">닫기</button></div></div>
 <div id="toast" hidden></div>
