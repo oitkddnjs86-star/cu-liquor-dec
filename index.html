@@ -39,6 +39,8 @@ textarea{width:100%;height:190px;background:#18130f;color:#f4efe6;border:1px sol
 #topbar{display:flex;align-items:center;gap:6px;min-height:36px;padding-right:8px} #tickwrap{flex:1;min-width:0} #swap{flex:none;margin-left:auto;font-size:12px;font-weight:900;text-decoration:none;border-radius:30px;padding:5px 11px;white-space:nowrap}
 #swap{background:#0f3b27;color:#fff} #topbar{margin:0 -14px;background:#18130f;border-bottom:1px solid #d9b56d55} #ticker{margin:0!important;border:0!important;background:none!important}
 #topbar{position:sticky;top:0;z-index:4;height:37px} #cats{top:37px!important}
+#tickwrap{cursor:pointer;display:flex;align-items:center;gap:6px} #tickwrap #ticker{flex:1;min-width:0} .mine{flex:none;font-size:12px;font-weight:900;border:1px solid currentColor;border-radius:30px;padding:4px 9px;margin-left:8px;white-space:nowrap} .gbtns{display:flex;gap:8px;margin-top:10px} .gbtns button{flex:1;padding:12px;font-weight:900;border-radius:10px} #gmsg{font-size:12px;line-height:1.5;margin-top:8px}
+#gatedlg{margin:auto;width:min(92vw,420px);border:1px solid #d9b56d;border-radius:16px;padding:18px;background:#18130f;color:#f4efe6;text-align:left} #gatedlg::backdrop{background:rgba(0,0,0,.6)} #gatedlg input{width:100%;margin-top:8px} .gbtns .gok{background:#d9b56d;color:#16110b}
 #said,#bs{color:#ffe3a1;font-weight:700}
 #view{display:flex;flex-direction:column;align-items:center;justify-content:center;background:#000000f5;gap:10px;padding:10px}
 #view img{max-width:100%;flex:1;min-height:0;object-fit:contain}
@@ -53,7 +55,7 @@ footer{margin-top:30px;font-size:12px;color:#8f887a;line-height:1.7}
 <div id="gate"><h1>19세 이상만 볼 수 있어요</h1><p>이 페이지는 주류 안내입니다.<br>19세 미만 청소년은 이용할 수 없습니다.</p><button class="primary" id="yes">19세 이상입니다</button></div>
 <main id="main" hidden>
 <div id="alarm" role="status" hidden></div>
-<div id="topbar"><div id="tickwrap"><div id="ticker" aria-label="접수 현황" hidden></div></div><a id="swap" href="https://oitkddnjs86-star.github.io/cu-reserve/">🛒 일반상품 ›</a></div>
+<div id="topbar"><div id="tickwrap" role="button" tabindex="0" aria-label="내 예약 확인 열기"><span class="mine">📋 내 예약</span><div id="ticker" aria-label="접수 현황" hidden></div></div><a id="swap" href="https://oitkddnjs86-star.github.io/cu-reserve/">🛒 일반상품 ›</a></div>
 <h1 id="title"></h1>
 <p id="intro" style="white-space:pre-line"></p>
 <p id="notice" hidden style="white-space:pre-line;color:#16110b;background:#e6c98a;border-radius:12px;padding:10px;margin:10px auto;max-width:520px;font-weight:700"></p>
@@ -92,6 +94,12 @@ footer{margin-top:30px;font-size:12px;color:#8f887a;line-height:1.7}
 </div></div>
 <div id="view" hidden><img id="vimg" alt=""><div id="vinfo"></div><div class="row"><button id="prev">이전</button><button class="primary" id="vadd">담기</button><button id="next">다음</button><button id="vclose">닫기</button></div></div>
 <div id="toast" hidden></div>
+<dialog id="gatedlg"><h3>예약 확인</h3><form id="gateform">
+<input id="gtail" placeholder="전화번호 뒷자리 4자리" maxlength="4" inputmode="numeric" autocomplete="off" aria-label="전화번호 뒷자리 4자리">
+<input id="gpin" type="password" placeholder="확인번호" maxlength="40" autocomplete="off" aria-label="확인번호 또는 점주 비밀번호">
+<p id="gmsg" role="status">접수할 때 넣은 번호를 입력해 주세요. 점주는 뒷자리를 비우고 점주 비밀번호를 입력합니다.</p>
+<div class="gbtns"><button class="gok">확인</button><button type="button" id="gclose">닫기</button></div></form></dialog>
+
 <script>
 // 내 예약 주소(#my=…)로 들어오면 번호를 읽고 주소창에서는 바로 지움
 let MY=null;try{const h=location.hash.match(/^#my=([A-Za-z0-9+/]+)/);if(h){const [t,p]=atob(h[1]).split(".");if(/^\d{4}$/.test(t)&&/^\d{4,8}$/.test(p))MY={t,p};history.replaceState(history.state,"",location.pathname+location.search+"#check")}}catch(e){}
@@ -264,6 +272,23 @@ $("#order").onsubmit=async ev=>{ev.preventDefault();if(sending)return;const say=
   $("#bt").value=q.tail;$("#bp").value=q.pin;showMine([{text:q.text,time:"방금",reply:""}],q.tail,q.pin);loadAlarm();$("#said").replaceChildren(AUTO,keep(q.text,q.tail,q.pin))}
  catch(e){say("전송하지 못했어요. 잠시 후 다시 해주세요.")}
  finally{sending=false;$("#submit").disabled=false}};
+// 최상단 줄을 누르면: 손님은 뒷자리+확인번호로 내 예약, 점주는 뒷자리를 비우고 비밀번호 → 관리 화면
+{const dlg=$("#gatedlg"), say=t=>$("#gmsg").textContent=t, HELP=$("#gmsg").textContent;
+ const openGate=()=>{$("#gtail").value="";$("#gpin").value="";say(HELP);dlg.showModal()};
+ $("#tickwrap").onclick=openGate; $("#tickwrap").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openGate()}};
+ $("#gclose").onclick=()=>dlg.close();
+ $("#gtail").oninput=()=>$("#gtail").value=$("#gtail").value.replace(/[^0-9]/g,"").slice(0,4);
+ $("#gateform").onsubmit=async ev=>{ev.preventDefault();const tail=$("#gtail").value, pin=$("#gpin").value.trim();
+  if(!tail){ // 점주
+   if(pin.length<8)return say("전화번호 뒷자리 4자리를 입력해 주세요.");
+   say("확인하는 중…");
+   try{const r=await (async body=>(await fetch(C.board,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body)})).json())({action:"admin",cmd:"list",key:pin});
+    if(!r.ok)return say("전화번호 뒷자리 4자리와 확인번호를 확인해 주세요.");
+    try{sessionStorage.setItem("owner-key-once",pin)}catch(e){}
+    location.href="https://oitkddnjs86-star.github.io/cu-reserve/owner.html";return}catch(e){return say("연결하지 못했어요. 잠시 후 다시 해주세요.")}}
+  if(tail.length!==4||!/^[0-9]{4,8}$/.test(pin))return say("전화번호 뒷자리 4자리와 확인번호(숫자 4~8자리)를 입력해 주세요.");
+  dlg.close(); $("#bt").value=tail; $("#bp").value=pin; openCart();$("#board").scrollIntoView(); $("#bw").requestSubmit()};
+}
 $("#bw").onsubmit=async ev=>{ev.preventDefault();const say=t=>$("#bs").textContent=t;
  const q={action:"check",tail:$("#bt").value,pin:$("#bp").value};
  if(q.tail.length!==4||q.pin.length<4)return say("전화번호 뒷자리 4자리와 확인번호를 입력해 주세요.");
