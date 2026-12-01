@@ -285,7 +285,7 @@ $("#order").onsubmit=async ev=>{ev.preventDefault();if(sending)return;const say=
    try{const r=await (async body=>(await fetch(C.board,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body)})).json())({action:"admin",cmd:"list",key:pin});
     if(!r.ok)return say("전화번호 뒷자리 4자리와 확인번호를 확인해 주세요.");
     try{sessionStorage.setItem("owner-key-once",pin)}catch(e){}
-    location.href="https://oitkddnjs86-star.github.io/cu-reserve/owner.html";return}catch(e){return say("연결하지 못했어요. 잠시 후 다시 해주세요.")}}
+    location.href="https://oitkddnjs86-star.github.io/cu-reserve/owner.html?v=2";return}catch(e){return say("연결하지 못했어요. 잠시 후 다시 해주세요.")}}
   if(tail.length!==4||!/^[0-9]{4,8}$/.test(pin))return say("전화번호 뒷자리 4자리와 확인번호(숫자 4~8자리)를 입력해 주세요.");
   dlg.close(); $("#bt").value=tail; $("#bp").value=pin; openCart();$("#board").scrollIntoView(); $("#bw").requestSubmit()};
 }
