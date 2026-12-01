@@ -27,6 +27,7 @@ button.on,.primary,a.primary{background:#d9b56d;color:#16110b;font-weight:700}
 textarea{width:100%;height:190px;background:#18130f;color:#f4efe6;border:1px solid #d9b56d66;border-radius:10px;padding:10px;font:13px/1.6 inherit}
 .two{flex-wrap:nowrap} .two input{flex:1;min-width:0;width:0} input.wide{width:100%;margin-top:8px} #order textarea{height:130px;margin-top:8px} .adult{display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.5;margin:10px 0 4px} .adult input{width:18px;height:18px;flex:none}
 #board{margin-top:22px;border-top:1px solid #ffffff2f;padding-top:4px} #mylist{list-style:none;padding:0} #mylist li{background:#18130f;border:1px solid #d9b56d55;border-radius:10px;padding:10px;margin-top:8px;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere} #mylist small{display:block;color:#bdb4a4} #mylist em{display:block;font-style:normal;color:#7ee2a8;font-weight:800;margin-top:4px} .keep{display:flex;gap:8px;margin-top:8px;white-space:normal} .keepbtn{flex:1;text-align:center;text-decoration:none;font:inherit;font-size:13px;font-weight:800;border-radius:10px;padding:10px;cursor:pointer;border:1px solid #d9b56d;background:#0e0b09;color:#f4efe6} #keepnote{font-size:12px}
+#alarm{background:#c8101e;color:#fff;font-weight:900;font-size:15px;text-align:center;padding:11px 10px;margin:0 -14px}
 #said,#bs{color:#ffe3a1;font-weight:700}
 #view{display:flex;flex-direction:column;align-items:center;justify-content:center;background:#000000f5;gap:10px;padding:10px}
 #view img{max-width:100%;flex:1;min-height:0;object-fit:contain}
@@ -40,6 +41,7 @@ footer{margin-top:30px;font-size:12px;color:#8f887a;line-height:1.7}
 </style></head><body>
 <div id="gate"><h1>19세 이상만 볼 수 있어요</h1><p>이 페이지는 주류 안내입니다.<br>19세 미만 청소년은 이용할 수 없습니다.</p><button class="primary" id="yes">19세 이상입니다</button></div>
 <main id="main" hidden>
+<div id="alarm" role="status" hidden></div>
 <h1 id="title"></h1>
 <p id="intro" style="white-space:pre-line"></p>
 <p id="notice" hidden style="white-space:pre-line;color:#16110b;background:#e6c98a;border-radius:12px;padding:10px;margin:10px auto;max-width:520px;font-weight:700"></p>
@@ -178,6 +180,9 @@ function keep(text,tail,pin){
 }
 const showMine=(list,tail,pin)=>$("#mylist").replaceChildren(...list.map(m=>el("li",{},m.text,el("small",{textContent:m.time}),el("em",{textContent:m.reply?"↳ 점주 답글: "+m.reply:"↳ 자동 안내: "+AUTO}),keep(m.text,tail,pin))));
 let sending=false;
+function alarm(list){const n=list.filter(p=>!p.answered).length;$("#alarm").hidden=!n;$("#alarm").textContent="🔔 확인되지 않은 주문 "+n+(n>=20?"건 이상이":"건이")+" 있습니다.";}
+const loadAlarm=async()=>{try{const r=await (await fetch(C.board)).json();if(r.ok)alarm(r.list)}catch(e){}};
+loadAlarm();setInterval(()=>{if(!document.hidden)loadAlarm()},60000);
 $("#order").onsubmit=async ev=>{ev.preventDefault();if(sending)return;const say=t=>$("#said").textContent=t;
  const gone=Object.keys(cart).filter(k=>off(byId[k]));if(gone.length){gone.forEach(k=>delete cart[k]);save();drawCart();return say("마감·품절된 상품을 뺐어요. 확인 후 다시 눌러 주세요.")}
  drawCart();const q={action:"write",tail:$("#who").value,pin:$("#pin").value,text:$("#msg").value};
@@ -189,7 +194,7 @@ $("#order").onsubmit=async ev=>{ev.preventDefault();if(sending)return;const say=
  sending=true;$("#submit").disabled=true;say("접수하는 중…");
  try{const r=await call(q);if(!r.ok)return say(r.error);
   cart={};save();$("#memo").value="";$("#adult").checked=false;drawCart();say(AUTO);
-  $("#bt").value=q.tail;$("#bp").value=q.pin;showMine([{text:q.text,time:"방금",reply:""}],q.tail,q.pin);$("#said").replaceChildren(AUTO,keep(q.text,q.tail,q.pin))}
+  $("#bt").value=q.tail;$("#bp").value=q.pin;showMine([{text:q.text,time:"방금",reply:""}],q.tail,q.pin);loadAlarm();$("#said").replaceChildren(AUTO,keep(q.text,q.tail,q.pin))}
  catch(e){say("전송하지 못했어요. 잠시 후 다시 해주세요.")}
  finally{sending=false;$("#submit").disabled=false}};
 $("#bw").onsubmit=async ev=>{ev.preventDefault();const say=t=>$("#bs").textContent=t;
