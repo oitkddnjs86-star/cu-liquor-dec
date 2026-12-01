@@ -36,6 +36,9 @@ textarea{width:100%;height:190px;background:#18130f;color:#f4efe6;border:1px sol
 .st{display:inline-block;margin-top:5px;padding:2px 10px;border-radius:30px;font-size:12px;font-weight:900;background:#8a8378;color:#fff} .st-상품준비중{background:#a86a00} .st-픽업대기{background:#c8101e} .st-픽업완료{background:#0a6b40} .pub{font-size:12px;line-height:1.5;margin:8px 0 0}
 #ticker{height:34px;overflow:hidden;padding:0 12px;font-size:13px;font-weight:800} .tick{height:34px;display:flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;animation:up .45s ease} .tk{overflow:hidden;text-overflow:ellipsis;min-width:0} .tick .st{margin:0;flex:none} @keyframes up{from{transform:translateY(100%);opacity:0}to{transform:none;opacity:1}} @media(prefers-reduced-motion:reduce){.tick{animation:none}}
 #ticker{margin:0 -14px;background:#18130f;border-bottom:1px solid #d9b56d55}
+#topbar{display:flex;align-items:center;gap:6px;min-height:36px;padding-right:8px} #tickwrap{flex:1;min-width:0} #swap{flex:none;margin-left:auto;font-size:12px;font-weight:900;text-decoration:none;border-radius:30px;padding:5px 11px;white-space:nowrap}
+#swap{background:#0f3b27;color:#fff} #topbar{margin:0 -14px;background:#18130f;border-bottom:1px solid #d9b56d55} #ticker{margin:0!important;border:0!important;background:none!important}
+#topbar{position:sticky;top:0;z-index:4;height:37px} #cats{top:37px!important}
 #said,#bs{color:#ffe3a1;font-weight:700}
 #view{display:flex;flex-direction:column;align-items:center;justify-content:center;background:#000000f5;gap:10px;padding:10px}
 #view img{max-width:100%;flex:1;min-height:0;object-fit:contain}
@@ -50,7 +53,7 @@ footer{margin-top:30px;font-size:12px;color:#8f887a;line-height:1.7}
 <div id="gate"><h1>19세 이상만 볼 수 있어요</h1><p>이 페이지는 주류 안내입니다.<br>19세 미만 청소년은 이용할 수 없습니다.</p><button class="primary" id="yes">19세 이상입니다</button></div>
 <main id="main" hidden>
 <div id="alarm" role="status" hidden></div>
-<div id="ticker" aria-label="접수 현황" hidden></div>
+<div id="topbar"><div id="tickwrap"><div id="ticker" aria-label="접수 현황" hidden></div></div><a id="swap" href="https://oitkddnjs86-star.github.io/cu-reserve/">🛒 일반상품 ›</a></div>
 <h1 id="title"></h1>
 <p id="intro" style="white-space:pre-line"></p>
 <p id="notice" hidden style="white-space:pre-line;color:#16110b;background:#e6c98a;border-radius:12px;padding:10px;margin:10px auto;max-width:520px;font-weight:700"></p>
@@ -60,7 +63,6 @@ footer{margin-top:30px;font-size:12px;color:#8f887a;line-height:1.7}
 <h3>예약주류</h3><ul><li>마감 12/3(목) 오전 9시 · 한정 수량</li><li>수량 확인 후 안내하며, 확보되지 않을 수 있어요.</li><li>입고일은 정해지는 대로 알려드려요.</li></ul>
 <h3>가격·결제</h3><ul><li>12월 행사: 12/1 ~ 12/31 · 매장 재고 소진 시 종료</li><li>예약 담기에서 상품마다 가장 싼 결제수단과 예상 금액을 보여드려요. 청주페이 금액은 10% 캐시백 체감가이고, 한도·조건은 청주페이 기준이에요.</li><li>실제 할인은 매장 결제 때 적용돼요.</li><li>상품마다 할인 결제수단이 달라요. 사진을 눌러 확인해 주세요.</li><li>와인 N-Pay 할인: 포켓CU 멤버십QR 스캔 후 네이버페이 포인트·머니 결제, 기간 내 5회, 1회 최대 2만원</li><li>재고·매장 상황에 따라 가격과 수량이 달라질 수 있고, 사진은 실제 상품과 다를 수 있어요.</li></ul>
 </div></details>
-<a href="https://oitkddnjs86-star.github.io/cu-reserve/" style="display:block;margin:10px 0;padding:13px 14px;border-radius:14px;background:#0f3b27;color:#fff;font-weight:900;font-size:15px;text-align:center;text-decoration:none">🎄 일반상품 예약 페이지 가기<span style="display:block;font-size:12px;font-weight:600;margin-top:3px;opacity:.85">크리스마스 케익 · 과일 · 수육 · 신상 영상</span></a>
 <div class="row" id="cats"></div>
 <nav>
  <div class="row"><select id="sub" aria-label="종류"></select><select id="range" aria-label="가격대"><option value="">가격 전체</option><option value="0-10000">1만원 이하</option><option value="10001-30000">1~3만원</option><option value="30001-50000">3~5만원</option><option value="50001-100000">5~10만원</option><option value="100001-99999999">10만원 이상</option></select></div>
