@@ -153,14 +153,9 @@ function low(i){
  if(i.pm&&Date.now()<Date.parse("2027-01-01T00:00:00+09:00")&&i.price-i.pd<=best.v)best={v:i.price-i.pd,m:NAME[i.pm]};
  return best;
 }
-function prices(i){
- const l=low(i);
- if(!l)return [el("span",{className:"pr",textContent:priceText(i)})];
- return [i.nm?el("span",{className:"sm"},"정상가 ",el("s",{textContent:won(i.nm)})):"",el("span",{className:"pr",textContent:(i.nm?"행사가 ":"판매가 ")+won(i.price)}),el("span",{className:"low",textContent:"최저 "+won(l.v)+" ("+l.m+")"})];
-}
 function card(i){return el("div",{className:"card"},el("img",{src:i.img,alt:i.name,loading:"lazy",onclick:()=>open_(shown,shown.indexOf(i))}),
- el("div",{},el("span",{},el("span",{className:"tag"+(i.sold?" sold":i.soon?" soon":""),textContent:i.sold?"품절":i.only&&closed?"예약 마감":i.tag}),resOn(i)?el("span",{className:"tag res",textContent:"예약 12/3 마감"}):""),el("b",{textContent:i.name}),...prices(i),
-  el("span",{className:"sm",textContent:[i.deal,...String(i.pay||"").split(" · ").filter(x=>!/결제 시|정상가/.test(x))].filter(Boolean).join(" · ")}),el("button",{textContent:i.sold?"품절":off(i)?"예약 마감":"담기",disabled:off(i),onclick:()=>{add(i.id,1);toast(i.name+" 담았어요")}})))}
+ el("div",{},el("span",{},el("span",{className:"tag"+(i.sold?" sold":i.soon?" soon":""),textContent:i.sold?"품절":i.only&&closed?"예약 마감":i.tag}),resOn(i)?el("span",{className:"tag res",textContent:"예약 12/3 마감"}):""),el("b",{textContent:i.name}),el("span",{className:"pr",textContent:priceText(i)}),
+  el("span",{className:"sm",textContent:[i.deal,i.pay].filter(Boolean).join(" · ")}),el("button",{textContent:i.sold?"품절":off(i)?"예약 마감":"담기",disabled:off(i),onclick:()=>{add(i.id,1);toast(i.name+" 담았어요")}})))}
 function show(){
  const q=$("#q").value.trim().toLowerCase(),sub=$("#sub").value,r=$("#range").value.split("-").map(Number),st=$("#stock").value,so=$("#sort").value;
  shown=D.items.filter(i=>(!cat||(cat==="예약"?i.res:i.cat===cat))&&(!sub||(cat==="예약"?i.rsub:i.sub)===sub)&&(!$("#range").value||(i.price!=null&&i.price>=r[0]&&i.price<=r[1]))&&(!st||(st==="res"?resOn(i):!i.only&&(st==="soon")===i.soon))&&(!q||i.name.toLowerCase().includes(q)));
