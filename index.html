@@ -300,7 +300,7 @@ $("#share").onclick=async()=>{const url=location.href.split("#")[0];if(navigator
 const enter=()=>{$("#gate").hidden=true;$("#main").hidden=false;if(location.hash==="#check")setTimeout(()=>{$("#openMine").click();if(MY){$("#bt").value=MY.t;$("#bp").value=MY.p;$("#bw").requestSubmit()}})};
 $("#yes").onclick=()=>{try{sessionStorage.setItem("age","1")}catch(e){}enter()};
 try{if(sessionStorage.getItem("age"))enter()}catch(e){}
-$("#title").textContent=C.title;$("#intro").textContent=C.intro+(closed?"\n예약이 마감됐어요.":"");$("#notice").textContent=C.notice||"";$("#notice").hidden=!C.notice;(function(){var A=C.arrivals;if(!A||!A.names||!A.names.length)return;var b=$("#arrive"),t=b.firstChild;var m="📦 "+A.date+" 신규 입고 "+A.names.length+"종 · "+A.names.join(" · ")+" 입고됐어요!\u3000\u3000";t.textContent=m+m;b.hidden=false;var w=t.scrollWidth/2;b.style.setProperty("--dur",Math.max(40,w/30)+"s");b.style.cursor="pointer";b.title="눌러서 신규 입고 상품 보기";b.onclick=function(){setCat("신규입고");history.pushState({cat:"신규입고"},"");$("#cats").scrollIntoView()}})();
+$("#title").textContent=C.title;$("#intro").textContent=C.intro+(closed?"\n예약이 마감됐어요.":"");$("#notice").textContent=C.notice||"";$("#notice").hidden=!C.notice;(function(){var A=C.arrivals;if(!A||!A.names||!A.names.length)return;var b=$("#arrive"),t=b.firstChild;var m="📦 "+A.date+" 신규 입고 "+A.names.length+"종 · "+A.names.join(" · ")+" 입고됐어요!\u3000\u3000";t.textContent=m+m;b.hidden=false;var w=t.scrollWidth/2;b.style.setProperty("--dur",Math.max(80,w/15)+"s");b.style.cursor="pointer";b.title="눌러서 신규 입고 상품 보기";b.onclick=function(){setCat("신규입고");history.pushState({cat:"신규입고"},"");$("#cats").scrollIntoView()}})();
 subs();show();drawCart();
 if(location.hash==="#reserve")setCat("예약");
 history.replaceState({cat},"");
