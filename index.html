@@ -177,17 +177,17 @@ function card(i){return el("div",{className:"card"},el("img",{src:i.img,alt:i.na
   el("span",{className:"sm",textContent:[i.deal,i.pay].filter(Boolean).join(" · ")}),el("button",{textContent:i.sold?"품절":off(i)?"예약 마감":"담기",disabled:off(i),onclick:()=>{add(i.id,1);toast(i.name+" 담았어요")}})))}
 function show(){
  const q=$("#q").value.trim().toLowerCase(),sub=$("#sub").value,r=$("#range").value.split("-").map(Number),st=$("#stock").value,so=$("#sort").value;
- shown=D.items.filter(i=>(!cat||(cat==="예약"?i.res:cat==="신규입고"?isNew(i):i.cat===cat))&&(!sub||(cat==="예약"?i.rsub:i.sub)===sub)&&(!$("#range").value||(i.price!=null&&i.price>=r[0]&&i.price<=r[1]))&&(!st||(st==="res"?resOn(i):!i.only&&(st==="soon")===i.soon))&&(!q||i.name.toLowerCase().includes(q)));
+ shown=D.items.filter(i=>(!cat||(cat==="예약"?resOn(i):cat==="신규입고"?isNew(i):i.cat===cat))&&(!sub||(cat==="예약"?i.rsub:i.sub)===sub)&&(!$("#range").value||(i.price!=null&&i.price>=r[0]&&i.price<=r[1]))&&(!st||(st==="res"?resOn(i):!i.only&&(st==="soon")===i.soon))&&(!q||i.name.toLowerCase().includes(q)));
  const p=i=>i.price??(so==="low"?1e12:-1);
  if(so==="low")shown.sort((a,b)=>p(a)-p(b));if(so==="high")shown.sort((a,b)=>p(b)-p(a));if(so==="name")shown.sort((a,b)=>a.name.localeCompare(b.name,"ko"));
  $("#grid").replaceChildren(...shown.map(card));if(!shown.length)$("#grid").append(el("p",{textContent:"조건에 맞는 상품이 없어요."}));
  $("#count").textContent=shown.length+"개";
- const ls=D.lists.filter(l=>!cat||l.cat===cat);$("#listSec").hidden=!!(q||sub||$("#range").value||st||so)||!ls.length;
+ const ls=D.lists.filter(l=>(!cat||l.cat===cat)&&!(closed&&l.cat==="예약"));$("#listSec").hidden=!!(q||sub||$("#range").value||st||so)||!ls.length;
  const set=ls.map(l=>({img:l.img,name:l.cat+" 목록"}));
  $("#lists").replaceChildren(...set.map((l,n)=>el("img",{src:l.img,alt:l.name,loading:"lazy",onclick:()=>open_(set,n)})));
 }
-function subs(){const list=[...new Set(cat==="예약"?D.items.filter(i=>i.res).map(i=>i.rsub):D.items.filter(i=>!cat||(cat==="신규입고"?isNew(i):i.cat===cat)).map(i=>i.sub))];$("#sub").replaceChildren(el("option",{value:"",textContent:"종류 전체"}),...list.map(s=>el("option",{value:s,textContent:s})))}
-["",...C.cats].filter(c=>c!=="신규입고"||D.items.some(isNew)).forEach(c=>$("#cats").append(el("button",{textContent:c==="예약"?"예약주류":c==="신규입고"?"🆕 신규입고":c||"전체",className:c?"":"on",value:c,onclick:()=>{if(cat===c)return;setCat(c);history.pushState({cat:c},"")}})));
+function subs(){const list=[...new Set(cat==="예약"?D.items.filter(resOn).map(i=>i.rsub):D.items.filter(i=>!cat||(cat==="신규입고"?isNew(i):i.cat===cat)).map(i=>i.sub))];$("#sub").replaceChildren(el("option",{value:"",textContent:"종류 전체"}),...list.map(s=>el("option",{value:s,textContent:s})))}
+["",...C.cats].filter(c=>(c!=="신규입고"||D.items.some(isNew))&&(c!=="예약"||D.items.some(resOn))).forEach(c=>$("#cats").append(el("button",{textContent:c==="예약"?"예약주류":c==="신규입고"?"🆕 신규입고":c||"전체",className:c?"":"on",value:c,onclick:()=>{if(cat===c)return;setCat(c);history.pushState({cat:c},"")}})));
 function setCat(c){cat=c;[...$("#cats").children].forEach(b=>b.classList.toggle("on",b.value===c));subs();show()}
 ["#sub","#range","#stock","#sort"].forEach(s=>$(s).onchange=show);$("#q").oninput=show;
 function info(i){if(!i.id)return[];const out=[el("b",{textContent:i.name}),el("br"),el("span",{className:"sm",textContent:i.price!=null&&i.normal&&i.price<i.normal?"12월 행사가":"판매가"}),el("span",{className:"big",textContent:priceText(i)})];
