@@ -55,8 +55,10 @@ footer{margin-top:30px;font-size:12px;color:#8f887a;line-height:1.7}
 .theme{display:flex;flex-direction:column;width:100%;padding:0;overflow:hidden;border-radius:14px;background:#1c140c}
 .theme img{width:100%;aspect-ratio:4/5;display:block} .theme small{display:block;font-size:13px;font-weight:700;padding:8px 4px;color:#e6c98a}
 #store{border:2px solid #b8893a;border-radius:12px;padding:8px 10px;margin:8px 0;word-break:keep-all} #store legend{font-weight:900;font-size:14px;padding:0 4px} #store label{display:inline-block;margin-right:14px;font-weight:800;font-size:14px;padding:4px 0} #store input{width:auto} #store small{display:block;font-size:12px;line-height:1.5;opacity:.75;margin-top:4px}
+.sm.both{display:block;font-weight:800;margin:2px 0 4px}
+#otherstore{flex:none;white-space:nowrap;text-decoration:none;font-size:12px;font-weight:900;color:#d9b56d;border:1px solid #d9b56d88;border-radius:999px;padding:6px 9px;margin-right:4px}
 </style><script data-goatcounter="https://wontk.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script></head><body>
-<div id="gate"><div class="gcard"><span class="gstore">CU 청주우미린중앙점 · 문화스타점</span><h1>어서 오세요 😊</h1><p>12월 주류 행사 가격과 매장 재고를<br>편하게 살펴보실 수 있어요.</p><p class="gask">19세 이상이시면<br><b>어디서 받으실지</b> 골라 주세요.</p><button class="primary gs" data-store="CU 청주우미린중앙점">19세 이상 · 우미린중앙점 픽업</button><button class="primary gs" data-store="CU 문화스타점">19세 이상 · 문화스타점 픽업</button><p style="font-size:12px;opacity:.75">재고는 고른 점포 기준으로 보여요</p><a href="https://is.gd/cuwoomi">일반상품 보러 가기 ›</a><small>19세 미만 청소년은 이용할 수 없어요.</small></div></div><style>#gate{background:radial-gradient(circle at 50% 30%,#2b1d12,#0e0b09 70%)}#gate .gcard{width:100%;max-width:330px;display:flex;flex-direction:column;align-items:center;gap:12px;padding:28px 22px 20px;border:1px solid #d9b56d66;border-radius:22px;background:#18130f;text-align:center}#gate .gstore{font-size:12px;font-weight:900;letter-spacing:.08em;color:#d9b56d}#gate h1{margin:0;font-size:24px}#gate p{margin:0;line-height:1.7}#gate .gask{font-size:14px;color:#f1e6cf;border-top:1px dashed #d9b56d55;padding-top:12px;width:100%}#gate button{width:100%;margin-top:4px;padding:13px;font-size:16px}#gate a{color:#d9b56d;font-size:14px;font-weight:800;text-decoration:none}#gate small{color:#8f877a;font-size:12px}</style>
+<div id="gate"><div class="gcard"><span class="gstore">CU 청주우미린중앙점</span><h1>어서 오세요 😊</h1><p>12월 주류 행사 가격과 매장 재고를<br>편하게 살펴보실 수 있어요.</p><p class="gask">주류 안내라서, 들어가기 전에<br>나이만 한 번 여쭤볼게요.</p><button class="primary gs" id="yes">네, 19세 이상이에요</button><a href="https://is.gd/cuwoomi">일반상품 보러 가기 ›</a><small>19세 미만 청소년은 이용할 수 없어요.</small></div></div><style>#gate{background:radial-gradient(circle at 50% 30%,#2b1d12,#0e0b09 70%)}#gate .gcard{width:100%;max-width:330px;display:flex;flex-direction:column;align-items:center;gap:12px;padding:28px 22px 20px;border:1px solid #d9b56d66;border-radius:22px;background:#18130f;text-align:center}#gate .gstore{font-size:12px;font-weight:900;letter-spacing:.08em;color:#d9b56d}#gate h1{margin:0;font-size:24px}#gate p{margin:0;line-height:1.7}#gate .gask{font-size:14px;color:#f1e6cf;border-top:1px dashed #d9b56d55;padding-top:12px;width:100%}#gate button{width:100%;margin-top:4px;padding:13px;font-size:16px}#gate a{color:#d9b56d;font-size:14px;font-weight:800;text-decoration:none}#gate small{color:#8f877a;font-size:12px}</style>
 <main id="main" hidden>
 <div id="alarm" role="status" hidden></div>
 <div id="topbar"><div id="tickwrap" role="button" tabindex="0" aria-label="내 예약 확인 열기"><span class="mine">📋 내 예약</span><div id="ticker" aria-label="접수 현황" hidden></div></div><a id="swap" href="https://oitkddnjs86-star.github.io/cu-reserve/">🛒 일반상품 ›</a></div>
@@ -87,7 +89,8 @@ footer{margin-top:30px;font-size:12px;color:#8f887a;line-height:1.7}
  <form id="order" style="margin-top:12px">
  <div class="row two"><input id="who" placeholder="전화번호 뒷자리 4자리" maxlength="4" inputmode="numeric" autocomplete="off" aria-label="전화번호 뒷자리 4자리"><input id="pin" type="password" placeholder="확인번호 4~8자리" maxlength="8" inputmode="numeric" autocomplete="new-password" aria-label="확인번호"></div>
  <input id="memo" class="wide" placeholder="요청 메모 (선택 · 문의만 적어도 됩니다)" maxlength="80" aria-label="요청 메모">
- <fieldset id="store"><legend>픽업 점포를 골라 주세요</legend><label><input type="radio" name="store" value="CU 청주우미린중앙점"> 우미린중앙점</label><label><input type="radio" name="store" value="CU 문화스타점"> 문화스타점</label><small>재고 표시는 고른 점포 기준이에요. 확인되지 않은 상품은 답글로 알려드려요. 점포를 바꾸려면 접수 뒤 '내 예약'에서 메시지를 남겨 주세요(발주 전까지 가능).</small></fieldset>
+ <p id="pickline" style="margin:8px 0;font-size:14px;font-weight:800;line-height:1.7"></p>
+ <fieldset id="store" style="display:none"><legend>픽업 점포를 골라 주세요</legend><label><input type="radio" name="store" value="CU 청주우미린중앙점"> 우미린중앙점</label><label><input type="radio" name="store" value="CU 문화스타점"> 문화스타점</label><small>재고 표시는 고른 점포 기준이에요. 확인되지 않은 상품은 답글로 알려드려요. 점포를 바꾸려면 접수 뒤 '내 예약'에서 메시지를 남겨 주세요(발주 전까지 가능).</small></fieldset>
  <textarea id="msg" readonly aria-label="접수 내용"></textarea>
  <label class="adult"><input type="checkbox" id="adult"> 19세 이상이며, 본인이 신분증을 가지고 매장에서 결제·수령합니다.</label>
  <p id="said" role="status">확인번호는 답글을 볼 때 필요해요. 다른 곳에서 쓰는 비밀번호는 넣지 마세요.</p>
@@ -115,11 +118,12 @@ const D={"items": [{"id": "5010327000176", "cat": "양주", "sub": "싱글몰트
 D.items.forEach(i=>{const n=i.next;if(!n)return;const t=Date.now();if(t>=Date.parse(n.from)&&t<Date.parse(n.to))Object.assign(i,{deal:n.deal,bundle:n.bundle,img:n.img});else if(t<Date.parse(n.from))i.deal="지금 "+i.deal+" → "+i.soonDeal});
 const byId=Object.fromEntries(D.items.map(i=>[i.id,i]));
 // 픽업 점포가 문화스타점이면 재고 표시를 문화점 기준으로 바꿈 (확인 안 된 상품은 '확인 후 답글')
-const MH="CU 문화스타점", ORIG=new Map(D.items.map(i=>[i,{sold:i.sold,now:i.now,only:i.only,soon:i.soon,coming:i.coming,tag:i.tag,uj:i.uj,arr:i.arr}]));
+const MH="CU 문화스타점", ORIG=new Map(D.items.map(i=>[i,{sold:i.sold,now:i.now,only:i.only,soon:i.soon,coming:i.coming,tag:i.tag,uj:i.uj,arr:i.arr,deal:i.deal}]));
+const FIX=C.fixed||"CU 청주우미린중앙점";
 let mhSel=false;
-function storeItems(v){const m=mhSel=v===MH;D.items.forEach(i=>{Object.assign(i,ORIG.get(i));if(m){const q=i.mh||0;Object.assign(i,{sold:false,only:false,soon:false,coming:false,uj:false,arr:false,now:q>0,tag:q>0?"문화점 바로 구매"+(q<=2?` · 마지막 ${q}병`:""):"문화점 확인 후 답글"})}})}
+function storeItems(v){const m=mhSel=v===MH;D.items.forEach(i=>{Object.assign(i,ORIG.get(i));if(m){const q=i.mh||0;if(i.uj&&i.price!=null)i.deal=[i.deal,"문화점 가격은 답글 확인"].filter(Boolean).join(" · ");Object.assign(i,{sold:false,only:false,soon:false,coming:false,uj:false,arr:false,now:q>0,tag:q>0?"문화점 바로 구매"+(q<=2?` · 마지막 ${q}병`:""):"문화점 확인 후 답글"})}})}
 function storeHead(v){const m=v===MH;$("#title").textContent=m?C.title.replace("청주우미린중앙점"," 문화스타점"):C.title;let t=C.intro+(noRes()?"\n사전예약은 마감됐어요. 판매 중인 상품은 담아서 접수할 수 있어요.":"");if(m)t=t.replace(/\n🕒[^\n]*/,"")+`\n🕒 문화스타점 양주·와인 재고 확인: ${C.mhAsof} 기준 · 가격·행사는 점포마다 다를 수 있어 답글로 확인해 드려요`;$("#intro").textContent=t;const a=$("#arrive");if(a&&m)a.hidden=true}
-try{storeItems(localStorage.getItem("liq-store"))}catch(e){}
+storeItems(FIX);
 let cat="", shown=[], viewSet=[], viewAt=0, cart={};
 try{const c=JSON.parse(localStorage.getItem(KEY)||"{}");for(const k in c)if(byId[k]&&!off(byId[k])&&c[k]>0)cart[k]=Math.min(99,c[k]|0)}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(cart))}catch(e){}};
@@ -195,9 +199,11 @@ function three(i){const n=i.nm||i.normal||i.price, l=i.npay?{v:i.npay,m:"N-Pay"}
  const row=(a,b,st)=>el("span",{style:"display:flex;justify-content:space-between;gap:4px;font-size:12px;"+(st||"")},el("span",{textContent:a}),el("span",{textContent:b,style:"white-space:nowrap"}));
  return [row("정상가",won(n),"opacity:.65"),row("12월 행사가",won(i.price),"font-weight:800"),row("결제할인가",won(l.v),"font-weight:900;color:#f2d08a"),
   el("span",{className:"sm",textContent:[l.m,i.two?"2병↑ 병당 "+won(i.two):"",i.spec?i.spec.replace("ML","ml"):""].filter(Boolean).join(" · ")})]}
+// 두 점포 재고를 함께 보여 줌 (양주·와인). 문화점 값은 조회 시각 기준, 확인 안 되면 '확인 필요'
+function both(i){if(i.cat!=="양주"&&i.cat!=="와인")return "";const o=ORIG.get(i),u=o.sold?"품절":o.now?((o.tag||"").includes("마지막")?o.tag.replace("바로 구매 · ",""):"있음"):o.soon||o.coming?"입고예정":"확인 필요",q=i.mh||0,m=q>2?"있음":q>0?`마지막 ${q}병`:"확인 필요";return el("span",{className:"sm both",textContent:`🏪 우미린 ${u} · 문화 ${m}`})}
 function card(i){return el("div",{className:"card"},el("img",{src:i.img,alt:i.name,loading:"lazy",onclick:()=>open_(shown,shown.indexOf(i))}),
  el("div",{},el("span",{},el("span",{className:"tag"+(i.sold?" sold":i.soon?" soon":""),textContent:i.sold?"품절":i.coming?"입고예정":i.only&&cl(i)?"예약 마감":i.tag}),booking(i)?el("span",{className:"tag res",textContent:"예약 "+(i.untilShort||"12/10")+" 마감"}):"",uj(i)?el("span",{className:"tag uj",textContent:"우중 특가"}):""),el("b",{textContent:i.name}),...(resOn(i)&&i.price!=null?three(i):[el("span",{className:"pr",textContent:priceText(i)}),
-  el("span",{className:"sm",textContent:[i.deal,i.pay].filter(Boolean).join(" · ")})]),el("button",{textContent:i.sold?"품절":off(i)?"예약 마감":"담기",disabled:off(i),onclick:()=>{add(i.id,1);toast(i.name+" 담았어요")}})))}
+  el("span",{className:"sm",textContent:[i.deal,i.pay].filter(Boolean).join(" · ")})]),both(i),el("button",{textContent:i.sold?"품절":off(i)?"예약 마감":"담기",disabled:off(i),onclick:()=>{add(i.id,1);toast(i.name+" 담았어요")}})))}
  // 첫 화면: 상품 대신 행사 테마 배너. 누르면 그 테마의 상품(담기·예약)이 열림
 const THEMES={"신규입고":["🆕 신규입고","새로 들어온 상품"],"예약":["📌 예약주류","지금 접수 중인 상품"],"양주":["🥃 양주","12월 행사"],"와인":["🍷 와인","12월 행사"],"사케":["🍶 사케","12월 행사"],"하이볼":["🥤 하이볼","12월 행사"],"맥주":["🍺 맥주","번들전용 우중특가 · 메가캔 · 상시 번들"]};
 function themes(){return C.cats.map(c=>{const l=D.items.filter(i=>!i.sold&&(c==="예약"?resOn(i):c==="신규입고"?isNew(i):i.cat===c));if(!l.length)return null;
@@ -256,7 +262,7 @@ const call=async body=>(await fetch(C.board,{method:"POST",headers:{"Content-Typ
 const CHECK="https://oitkddnjs86-star.github.io/cu-liquor-dec/#check";
 function keep(text,tail,pin){
  const link=CHECK.replace("#check","#my="+btoa(tail+"."+pin).replace(/=+$/,""));
- const body=["[CU청주우미린중앙점 예약 접수]",text,"전화 뒷자리 "+tail,"예약 상태·점주 답글 보기: "+link,"※ 확정 답글을 받아야 예약이 확정돼요.","※ 이 주소를 누르면 내 예약이 보이니 본인만 보관하세요."].join("\n");
+ const body=[FIX===MH?"[CU 문화스타점 예약 접수]":"[CU청주우미린중앙점 예약 접수]",text,"전화 뒷자리 "+tail,"예약 상태·점주 답글 보기: "+link,"※ 확정 답글을 받아야 예약이 확정돼요.","※ 이 주소를 누르면 내 예약이 보이니 본인만 보관하세요."].join("\n");
  const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
  const sms=el("a",{className:"keepbtn",textContent:"📲 문자로 보내기",href:"sms:"+(ios?"&":"?")+"body="+encodeURIComponent(body)});
  const share=el("button",{type:"button",className:"keepbtn",textContent:"공유·복사"});
@@ -334,11 +340,16 @@ $("#bw").onsubmit=async ev=>{ev.preventDefault();const say=t=>$("#bs").textConte
  if(q.tail.length!==4||q.pin.length<4)return say("전화번호 뒷자리 4자리와 확인번호를 입력해 주세요.");
  say("확인하는 중…");try{const r=await call(q);if(!r.ok){$("#mylist").replaceChildren();return say(r.error)}say("내 예약 "+r.mine.length+"건");showMine(r.mine,q.tail,q.pin)}catch(e){say("불러오지 못했어요. 잠시 후 다시 해주세요.")}};
 async function clip(t){try{await navigator.clipboard.writeText(t);return true}catch(e){const a=el("textarea",{value:t});document.body.append(a);a.select();const ok=document.execCommand("copy");a.remove();return ok}}
-$("#share").onclick=async()=>{const url="https://is.gd/cuwoomi19";if(navigator.share){try{await navigator.share({title:document.title,url})}catch(e){}}else toast(await clip(url)?"링크를 복사했어요":url)};
+$("#share").onclick=async()=>{const url=FIX===MH?"https://oitkddnjs86-star.github.io/cu-liquor-dec/munhwa/":"https://is.gd/cuwoomi19";if(navigator.share){try{await navigator.share({title:document.title,url})}catch(e){}}else toast(await clip(url)?"링크를 복사했어요":url)};
 const enter=()=>{$("#gate").hidden=true;$("#main").hidden=false;if(location.hash==="#check")setTimeout(()=>{$("#openMine").click();if(MY){$("#bt").value=MY.t;$("#bp").value=MY.p;$("#bw").requestSubmit()}})};
 const setStore=v=>{const r=document.querySelector('input[name="store"][value="'+v+'"]');if(r){r.checked=true;try{localStorage.setItem("liq-store",v)}catch(e){}storeItems(v)}};
 document.querySelectorAll("#gate .gs").forEach(b=>b.onclick=()=>{try{sessionStorage.setItem("age","1")}catch(e){}setStore(b.dataset.store);enter()});
-try{setStore(localStorage.getItem("liq-store"))}catch(e){}
+setStore(FIX);
+{const m=FIX===MH,name=m?"문화스타점":"우미린중앙점",url=m?"../":"munhwa/",other=m?"우미린중앙점":"문화스타점";
+document.querySelector("#gate .gstore").textContent=m?"CU 문화스타점":"CU 청주우미린중앙점";
+const g=Object.assign(document.createElement("a"),{id:"otherstore",href:url,textContent:"🏪 "+(m?"우미린":"문화점"),title:other+" 주류 페이지"});g.setAttribute("aria-label",other+" 주류 페이지로 이동");document.querySelector("#swap").before(g);
+document.querySelector("#pickline").append("📍 픽업: CU "+name);
+if(m){const a=document.querySelector('#bar a[href*="open.kakao"]');if(a)a.hidden=true}}
 try{if(sessionStorage.getItem("age"))enter()}catch(e){}
 $("#title").textContent=C.title;$("#intro").textContent=C.intro+(noRes()?"\n사전예약은 마감됐어요. 판매 중인 상품은 담아서 접수할 수 있어요.":"");$("#notice").textContent=C.notice||"";$("#notice").hidden=!C.notice;(function(){var A=C.arrivals,names=[];if(A&&A.groups)A.groups.forEach(function(g){if(live(g.at))names=names.concat(g.names)});if(!names.length)return;var b=$("#arrive"),lab=b.querySelector(".lab"),t=b.querySelector(".trk");lab.textContent="📦 신규입고소식";b.hidden=false;b.style.setProperty("--lab",lab.offsetWidth+"px");var m=names.join(" · ")+" 입고됐어요!\u3000\u3000";t.textContent=m+m;var w=t.scrollWidth/2;b.style.setProperty("--dur",Math.max(80,w/15)+"s");var bar=$("#bar");if(bar){document.body.style.paddingBottom=(parseFloat(getComputedStyle(document.body).paddingBottom)||0)+30+"px"}b.style.cursor="pointer";b.title="눌러서 신규 입고 상품 보기";b.onclick=function(){setCat("신규입고");history.pushState({cat:"신규입고"},"");$("#cats").scrollIntoView()}})();
 const refreshStore=v=>{storeItems(v);storeHead(v);subs();show();const b=$("#arrive");if(b&&v!==MH&&b.querySelector(".trk").textContent)b.hidden=false};
