@@ -122,6 +122,7 @@ const priceText=i=>i.price!=null?won(i.price):i.text;
 const live=at=>!!at&&Date.now()<Date.parse(at+"T00:00:00+09:00")+3*864e5, isNew=i=>!!i.arr&&live(i.arrAt), cl=i=>{const u=i.until||C.until;return !!(u&&Date.now()>Date.parse(u))};const off=i=>i.sold||(i.only&&cl(i));
 const resOn=i=>i.res&&!cl(i);
 // 재고가 있어 바로 살 수 있는 상품에는 예약 태그·마감 문구를 붙이지 않음 (품절·입고예정·예약 전용만 표시)
+const noRes=()=>D.items.filter(i=>i.res||i.only).every(cl), shutSub=s=>D.items.filter(i=>i.sub===s).every(i=>i.until&&cl(i));
 const booking=i=>resOn(i)&&!!(i.only||i.sold||i.soon);
 const uj=i=>!!i.uj&&Date.now()<Date.parse("2027-01-01T00:00:00+09:00");
 function add(id,d){if(d>0&&off(byId[id]))return toast(byId[id].sold?"품절이에요":"예약이 마감됐어요");cart[id]=Math.max(0,Math.min(99,(cart[id]||0)+d));if(!cart[id])delete cart[id];save();drawCart()}
@@ -192,7 +193,7 @@ function card(i){return el("div",{className:"card"},el("img",{src:i.img,alt:i.na
 const THEMES={"신규입고":["🆕 신규입고","새로 들어온 상품"],"예약":["📌 예약주류","지금 접수 중인 상품"],"양주":["🥃 양주","12월 행사"],"와인":["🍷 와인","12월 행사"],"사케":["🍶 사케","12월 행사"],"하이볼":["🥤 하이볼","12월 행사"],"맥주":["🍺 맥주","번들전용 우중특가 · 메가캔 · 상시 번들"]};
 function themes(){return C.cats.map(c=>{const l=D.items.filter(i=>!i.sold&&(c==="예약"?resOn(i):c==="신규입고"?isNew(i):i.cat===c));if(!l.length)return null;
  const t=(THEMES[c]||[c])[0], p=(C.posters||{})[c];
- return el("button",{type:"button",className:"theme",ariaLabel:t+" "+l.length+"종 보기",onclick:()=>{setCat(c);history.pushState({cat:c},"");$("#cats").scrollIntoView()}},p?el("img",{src:p,alt:t}):el("b",{textContent:t}),el("span",{className:"t"},el("small",{textContent:l.length+"종 · ▶ 눌러서 예약"})))}).filter(Boolean)}
+ return el("button",{type:"button",className:"theme",ariaLabel:t+" "+l.length+"종 보기",onclick:()=>{setCat(c);history.pushState({cat:c},"");$("#cats").scrollIntoView()}},p?el("img",{src:p,alt:t}):el("b",{textContent:t}),el("span",{className:"t"},el("small",{textContent:l.length+"종 · ▶ 눌러서 "+(noRes()?"보기":"예약")})))}).filter(Boolean)}
 function show(){
  const q=$("#q").value.trim().toLowerCase(),sub=$("#sub").value,r=$("#range").value.split("-").map(Number),st=$("#stock").value,so=$("#sort").value;
  shown=D.items.filter(i=>(!cat||(cat==="예약"?resOn(i):cat==="신규입고"?isNew(i):i.cat===cat))&&(!sub||(cat==="예약"?i.rsub:i.sub)===sub)&&(!$("#range").value||(i.price!=null&&i.price>=r[0]&&i.price<=r[1]))&&(!st||(st==="res"?resOn(i):!i.only&&(st==="soon")===i.soon))&&(!q||i.name.toLowerCase().includes(q)));
@@ -212,7 +213,7 @@ function show(){
  const set=ls.map(l=>({img:l.img,name:l.cat+" 목록"}));
  $("#lists").replaceChildren(...set.map((l,n)=>el("img",{src:l.img,alt:l.name,loading:"lazy",onclick:()=>open_(set,n)})));
 }
-function subs(){const list=[...new Set(cat==="예약"?D.items.filter(resOn).map(i=>i.rsub):D.items.filter(i=>!cat||(cat==="신규입고"?isNew(i):i.cat===cat)).map(i=>i.sub))];$("#sub").replaceChildren(el("option",{value:"",textContent:"종류 전체"}),...list.map(s=>el("option",{value:s,textContent:s})))}
+function subs(){const list=[...new Set(cat==="예약"?D.items.filter(resOn).map(i=>i.rsub):D.items.filter(i=>!cat||(cat==="신규입고"?isNew(i):i.cat===cat)).map(i=>i.sub).filter(s=>!shutSub(s)))];$("#sub").replaceChildren(el("option",{value:"",textContent:"종류 전체"}),...list.map(s=>el("option",{value:s,textContent:s})))}
 ["",...C.cats].filter(c=>(c!=="신규입고"||D.items.some(isNew))&&(c!=="예약"||D.items.some(resOn))).forEach(c=>$("#cats").append(el("button",{textContent:c==="예약"?"예약주류":c==="신규입고"?"🆕 신규입고":c||"전체",className:c?"":"on",value:c,onclick:()=>{if(cat===c)return;setCat(c);history.pushState({cat:c},"")}})));
 function setCat(c){cat=c;[...$("#cats").children].forEach(b=>b.classList.toggle("on",b.value===c));subs();show()}
 ["#sub","#range","#stock","#sort"].forEach(s=>$(s).onchange=show);$("#q").oninput=show;
@@ -322,12 +323,12 @@ $("#bw").onsubmit=async ev=>{ev.preventDefault();const say=t=>$("#bs").textConte
  if(q.tail.length!==4||q.pin.length<4)return say("전화번호 뒷자리 4자리와 확인번호를 입력해 주세요.");
  say("확인하는 중…");try{const r=await call(q);if(!r.ok){$("#mylist").replaceChildren();return say(r.error)}say("내 예약 "+r.mine.length+"건");showMine(r.mine,q.tail,q.pin)}catch(e){say("불러오지 못했어요. 잠시 후 다시 해주세요.")}};
 async function clip(t){try{await navigator.clipboard.writeText(t);return true}catch(e){const a=el("textarea",{value:t});document.body.append(a);a.select();const ok=document.execCommand("copy");a.remove();return ok}}
-$("#share").onclick=async()=>{const url=location.href.split("#")[0];if(navigator.share){try{await navigator.share({title:document.title,url})}catch(e){}}else toast(await clip(url)?"링크를 복사했어요":url)};
+$("#share").onclick=async()=>{const url="https://is.gd/cuwoomi19";if(navigator.share){try{await navigator.share({title:document.title,url})}catch(e){}}else toast(await clip(url)?"링크를 복사했어요":url)};
 const enter=()=>{$("#gate").hidden=true;$("#main").hidden=false;if(location.hash==="#check")setTimeout(()=>{$("#openMine").click();if(MY){$("#bt").value=MY.t;$("#bp").value=MY.p;$("#bw").requestSubmit()}})};
 $("#yes").onclick=()=>{try{sessionStorage.setItem("age","1")}catch(e){}enter()};
 try{if(sessionStorage.getItem("age"))enter()}catch(e){}
-$("#title").textContent=C.title;$("#intro").textContent=C.intro+(D.items.filter(i=>i.res||i.only).every(cl)?"\n예약이 마감됐어요.":"");$("#notice").textContent=C.notice||"";$("#notice").hidden=!C.notice;(function(){var A=C.arrivals,names=[];if(A&&A.groups)A.groups.forEach(function(g){if(live(g.at))names=names.concat(g.names)});if(!names.length)return;var b=$("#arrive"),lab=b.querySelector(".lab"),t=b.querySelector(".trk");lab.textContent="📦 신규입고소식";b.hidden=false;b.style.setProperty("--lab",lab.offsetWidth+"px");var m=names.join(" · ")+" 입고됐어요!\u3000\u3000";t.textContent=m+m;var w=t.scrollWidth/2;b.style.setProperty("--dur",Math.max(80,w/15)+"s");var bar=$("#bar");if(bar){document.body.style.paddingBottom=(parseFloat(getComputedStyle(document.body).paddingBottom)||0)+30+"px"}b.style.cursor="pointer";b.title="눌러서 신규 입고 상품 보기";b.onclick=function(){setCat("신규입고");history.pushState({cat:"신규입고"},"");$("#cats").scrollIntoView()}})();
+$("#title").textContent=C.title;$("#intro").textContent=C.intro+(noRes()?"\n사전예약은 마감됐어요. 판매 중인 상품은 담아서 접수할 수 있어요.":"");$("#notice").textContent=C.notice||"";$("#notice").hidden=!C.notice;(function(){var A=C.arrivals,names=[];if(A&&A.groups)A.groups.forEach(function(g){if(live(g.at))names=names.concat(g.names)});if(!names.length)return;var b=$("#arrive"),lab=b.querySelector(".lab"),t=b.querySelector(".trk");lab.textContent="📦 신규입고소식";b.hidden=false;b.style.setProperty("--lab",lab.offsetWidth+"px");var m=names.join(" · ")+" 입고됐어요!\u3000\u3000";t.textContent=m+m;var w=t.scrollWidth/2;b.style.setProperty("--dur",Math.max(80,w/15)+"s");var bar=$("#bar");if(bar){document.body.style.paddingBottom=(parseFloat(getComputedStyle(document.body).paddingBottom)||0)+30+"px"}b.style.cursor="pointer";b.title="눌러서 신규 입고 상품 보기";b.onclick=function(){setCat("신규입고");history.pushState({cat:"신규입고"},"");$("#cats").scrollIntoView()}})();
 subs();show();drawCart();
 if(location.hash==="#reserve")setCat("예약");
 history.replaceState({cat},"");
-</script></body></html>
+</script><script src="xmas.js"></script></body></html>
