@@ -54,6 +54,7 @@ footer{margin-top:30px;font-size:12px;color:#8f887a;line-height:1.7}
 #grid.home{grid-template-columns:repeat(2,minmax(0,1fr))}
 .theme{display:flex;flex-direction:column;width:100%;padding:0;overflow:hidden;border-radius:14px;background:#1c140c}
 .theme img{width:100%;aspect-ratio:4/5;display:block} .theme small{display:block;font-size:13px;font-weight:700;padding:8px 4px;color:#e6c98a}
+#store{border:2px solid #b8893a;border-radius:12px;padding:8px 10px;margin:8px 0;word-break:keep-all} #store legend{font-weight:900;font-size:14px;padding:0 4px} #store label{display:inline-block;margin-right:14px;font-weight:800;font-size:14px;padding:4px 0} #store input{width:auto} #store small{display:block;font-size:12px;line-height:1.5;opacity:.75;margin-top:4px}
 </style><script data-goatcounter="https://wontk.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script></head><body>
 <div id="gate"><div class="gcard"><span class="gstore">CU 청주우미린중앙점</span><h1>어서 오세요 😊</h1><p>12월 주류 행사 가격과 매장 재고를<br>편하게 살펴보실 수 있어요.</p><p class="gask">주류 안내라서, 들어가기 전에<br>나이만 한 번 여쭤볼게요.</p><button class="primary" id="yes">네, 19세 이상이에요</button><a href="https://is.gd/cuwoomi">일반상품 보러 가기 ›</a><small>19세 미만 청소년은 이용할 수 없어요.</small></div></div><style>#gate{background:radial-gradient(circle at 50% 30%,#2b1d12,#0e0b09 70%)}#gate .gcard{width:100%;max-width:330px;display:flex;flex-direction:column;align-items:center;gap:12px;padding:28px 22px 20px;border:1px solid #d9b56d66;border-radius:22px;background:#18130f;text-align:center}#gate .gstore{font-size:12px;font-weight:900;letter-spacing:.08em;color:#d9b56d}#gate h1{margin:0;font-size:24px}#gate p{margin:0;line-height:1.7}#gate .gask{font-size:14px;color:#f1e6cf;border-top:1px dashed #d9b56d55;padding-top:12px;width:100%}#gate button{width:100%;margin-top:4px;padding:13px;font-size:16px}#gate a{color:#d9b56d;font-size:14px;font-weight:800;text-decoration:none}#gate small{color:#8f877a;font-size:12px}</style>
 <main id="main" hidden>
@@ -86,6 +87,7 @@ footer{margin-top:30px;font-size:12px;color:#8f887a;line-height:1.7}
  <form id="order" style="margin-top:12px">
  <div class="row two"><input id="who" placeholder="전화번호 뒷자리 4자리" maxlength="4" inputmode="numeric" autocomplete="off" aria-label="전화번호 뒷자리 4자리"><input id="pin" type="password" placeholder="확인번호 4~8자리" maxlength="8" inputmode="numeric" autocomplete="new-password" aria-label="확인번호"></div>
  <input id="memo" class="wide" placeholder="요청 메모 (선택 · 문의만 적어도 됩니다)" maxlength="80" aria-label="요청 메모">
+ <fieldset id="store"><legend>픽업 점포를 골라 주세요</legend><label><input type="radio" name="store" value="CU 청주우미린중앙점"> 우미린중앙점</label><label><input type="radio" name="store" value="CU 문화스타점"> 문화스타점</label><small>'바로 구매' 표시는 우미린중앙점 기준이에요. 문화스타점은 재고·입고를 확인해 답글로 알려드려요. 점포를 바꾸려면 접수 뒤 '내 예약'에서 메시지를 남겨 주세요(발주 전까지 가능).</small></fieldset>
  <textarea id="msg" readonly aria-label="접수 내용"></textarea>
  <label class="adult"><input type="checkbox" id="adult"> 19세 이상이며, 본인이 신분증을 가지고 매장에서 결제·수령합니다.</label>
  <p id="said" role="status">확인번호는 답글을 볼 때 필요해요. 다른 곳에서 쓰는 비밀번호는 넣지 마세요.</p>
@@ -171,7 +173,8 @@ function drawCart(){
   if(unpriced)notes.push("하이볼 묶음 가격은 합계에서 뺐어요.");if(soon)notes.push(C.soonNote);if(res)notes.push(C.resNote)}
  $("#note").textContent=notes.join(" ");
  const memo=$("#memo").value.trim();
- $("#msg").value=ids.length||memo?["[주류예약]",...lines,...groups.map(g=>`${g.m}${g.m==="청주페이"?" 체감":""} ${won(g.pay)}`),...(units.length?[`일반 결제 ${won(total)}${extra}`,`나눠 결제 ${won(pay)}`,`청주페이 한번에 체감 ${won(once)}`]:[]),memo?"메모: "+memo:""].filter(Boolean).join("\n"):"";
+ const store=document.querySelector('input[name="store"]:checked');
+ $("#msg").value=ids.length||memo?["[주류예약]",...lines,...groups.map(g=>`${g.m}${g.m==="청주페이"?" 체감":""} ${won(g.pay)}`),...(units.length?[`일반 결제 ${won(total)}${extra}`,`나눠 결제 ${won(pay)}`,`청주페이 한번에 체감 ${won(once)}`]:[]),memo?"메모: "+memo:"",store?"픽업: "+store.value:""].filter(Boolean).join("\n"):"";
 }
 // 1개 기준 최저가: 결제할인(12월)과 청주페이 체감가 중 싼 쪽
 function low(i){
@@ -287,10 +290,12 @@ function ticker(list){tickList=list;drawTick()}
 setInterval(()=>{if(!document.hidden&&tickList.length>1){tickAt++;drawTick()}},3000);
 const loadAlarm=async()=>{try{const r=await (await fetch(C.board)).json();if(r.ok){alarm(r.list);ticker(r.list)}}catch(e){}};
 loadAlarm();setInterval(()=>{if(!document.hidden)loadAlarm()},60000);
+$("#store").onchange=()=>drawCart();
 $("#order").onsubmit=async ev=>{ev.preventDefault();if(sending)return;const say=t=>$("#said").textContent=t;
  const gone=Object.keys(cart).filter(k=>off(byId[k]));if(gone.length){gone.forEach(k=>delete cart[k]);save();drawCart();return say("마감·품절된 상품을 뺐어요. 확인 후 다시 눌러 주세요.")}
  drawCart();const q={action:"write",tail:$("#who").value,pin:$("#pin").value,text:$("#msg").value,show:true};
  if(!q.text)return say("상품을 담거나 요청 메모를 적어 주세요.");
+ if(!document.querySelector('input[name="store"]:checked'))return say("픽업 점포를 골라 주세요.");
  if(q.tail.length!==4)return say("전화번호 뒷자리 4자리를 입력해 주세요.");
  if(q.pin.length<4)return say("확인번호 숫자 4~8자리를 정해 주세요.");
  if(!$("#adult").checked)return say("19세 이상·본인 수령 확인에 체크해 주세요.");
