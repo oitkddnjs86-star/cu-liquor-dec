@@ -186,7 +186,7 @@ function drawCart(){
  $("#note").textContent=notes.join(" ");
  const memo=$("#memo").value.trim();
  const store=document.querySelector('input[name="store"]:checked');
- $("#msg").value=ids.length||memo?[FIX===MH&&!ids.length?"[상품문의]":ids.length&&ids.every(k=>byId[k].val)?"[발렌타인예약]":"[주류예약]",...lines,...groups.map(g=>`${g.m}${g.m==="청주페이"?" 체감":""} ${won(g.pay)}`),...(units.length?[`일반 결제 ${won(total)}${extra}`,`나눠 결제 ${won(pay)}`,`청주페이 한번에 체감 ${won(once)}`]:[]),memo?"메모: "+memo:""].filter(Boolean).join("\n"):"";
+ $("#msg").value=ids.length||memo?[FIX===MH&&!ids.length?"[상품문의]":ids.length&&ids.every(k=>byId[k].val)?"[발렌타인예약]":"[주류예약]",...lines,...groups.map(g=>`${g.m}${g.m==="청주페이"?" 체감":""} ${won(g.pay)}`),...(units.length?[`일반 결제 ${won(total)}${extra}`,`나눠 결제 ${won(pay)}`,`청주페이 한번에 체감 ${won(once)}`]:[]),memo?"메모: "+memo:"",FIX===MH&&ids.length&&Date.now()<Date.parse("2027-01-01T00:00:00+09:00")?"🎁 사은품 동봉":""].filter(Boolean).join("\n"):"";
 }
 // 1개 기준 최저가: 결제할인(12월)과 청주페이 체감가 중 싼 쪽
 function low(i){
