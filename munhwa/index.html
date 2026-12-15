@@ -186,7 +186,7 @@ function drawCart(){
  $("#note").textContent=notes.join(" ");
  const memo=$("#memo").value.trim();
  const store=document.querySelector('input[name="store"]:checked');
- $("#msg").value=ids.length||memo?[FIX===MH&&!ids.length?"[상품문의]":ids.length&&ids.every(k=>byId[k].val)?"[발렌타인예약]":"[주류예약]",...lines,...groups.map(g=>`${g.m}${g.m==="청주페이"?" 체감":""} ${won(g.pay)}`),...(units.length?[`일반 결제 ${won(total)}${extra}`,`나눠 결제 ${won(pay)}`,`청주페이 한번에 체감 ${won(once)}`]:[]),memo?"메모: "+memo:"",store?"픽업: "+store.value:""].filter(Boolean).join("\n"):"";
+ $("#msg").value=ids.length||memo?[FIX===MH&&!ids.length?"[상품문의]":ids.length&&ids.every(k=>byId[k].val)?"[발렌타인예약]":"[주류예약]",...lines,...groups.map(g=>`${g.m}${g.m==="청주페이"?" 체감":""} ${won(g.pay)}`),...(units.length?[`일반 결제 ${won(total)}${extra}`,`나눠 결제 ${won(pay)}`,`청주페이 한번에 체감 ${won(once)}`]:[]),memo?"메모: "+memo:""].filter(Boolean).join("\n"):"";
 }
 // 1개 기준 최저가: 결제할인(12월)과 청주페이 체감가 중 싼 쪽
 function low(i){
@@ -264,7 +264,7 @@ const call=async body=>(await fetch(C.board,{method:"POST",headers:{"Content-Typ
 const CHECK="https://oitkddnjs86-star.github.io/cu-liquor-dec/#check";
 function keep(text,tail,pin){
  const link=CHECK.replace("#check","#my="+btoa(tail+"."+pin).replace(/=+$/,""));
- const body=[FIX===MH?"[CU 문화스타점 예약 접수]":"[CU청주우미린중앙점 예약 접수]",text,"전화 뒷자리 "+tail,"예약 상태·점주 답글 보기: "+link,"※ 확정 답글을 받아야 예약이 확정돼요.","※ 이 주소를 누르면 내 예약이 보이니 본인만 보관하세요."].join("\n");
+ const body=["[CU 예약 접수]",text,"전화 뒷자리 "+tail,"예약 상태·점주 답글 보기: "+link,"※ 확정 답글을 받아야 예약이 확정돼요.","※ 이 주소를 누르면 내 예약이 보이니 본인만 보관하세요."].join("\n");
  const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
  const sms=el("a",{className:"keepbtn",textContent:"📲 문자로 보내기",href:"sms:"+(ios?"&":"?")+"body="+encodeURIComponent(body)});
  const share=el("button",{type:"button",className:"keepbtn",textContent:"공유·복사"});
