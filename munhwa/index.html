@@ -122,7 +122,7 @@ const byId=Object.fromEntries(D.items.map(i=>[i.id,i]));
 const MH="CU 문화스타점", ORIG=new Map(D.items.map(i=>[i,{sold:i.sold,now:i.now,only:i.only,soon:i.soon,coming:i.coming,tag:i.tag,uj:i.uj,arr:i.arr,deal:i.deal}]));
 const FIX=C.fixed||"CU 청주우미린중앙점";
 let mhSel=false;
-function storeItems(v){const m=mhSel=v===MH;D.items.forEach(i=>{Object.assign(i,ORIG.get(i));if(m&&!i.val){const q=i.mh||0;if(i.uj&&i.price!=null)i.deal=[i.deal,"문화점 가격은 답글 확인"].filter(Boolean).join(" · ");Object.assign(i,{sold:false,only:false,soon:false,coming:false,uj:false,arr:false,now:q>0,tag:q>0?"문화점 바로 구매"+(q<=2?` · 마지막 ${q}병`:""):"문화점 확인 후 답글"})}})}
+function storeItems(v){const m=mhSel=v===MH;D.items.forEach(i=>{Object.assign(i,ORIG.get(i));if(m&&!i.val){const q=i.mh||0;if(i.uj&&i.price!=null)i.deal=[i.deal,"문화점 가격은 답글 확인"].filter(Boolean).join(" · ");Object.assign(i,{sold:false,only:false,soon:false,coming:false,uj:false,arr:false,now:q>0,tag:q>0?"문화점 바로 구매"+(q<=2?` · 마지막 ${q}병`:""):"문화점 확인 후 답글"});const u=i.until||C.until;if(i.res&&!(q>0)&&(!u||Date.now()<Date.parse(u)))Object.assign(i,{only:true,tag:"예약 가능"})}})}
 function storeHead(v){const m=v===MH;$("#title").textContent=m?"CU 문화스타점 · 12월 예약":C.title;let t=C.intro+(noRes()?"\n사전예약은 마감됐어요. 판매 중인 상품은 담아서 접수할 수 있어요.":"");if(m)t=t.replace(/\n🕒[^\n]*/,"")+`\n🕒 문화스타점 양주·와인 재고 확인: ${C.mhAsof} 기준 · 가격·행사는 점포마다 다를 수 있어 답글로 확인해 드려요`;$("#intro").textContent=t;const a=$("#arrive");if(a&&m)a.hidden=true}
 storeItems(FIX);
 let cat="", shown=[], viewSet=[], viewAt=0, cart={};
@@ -363,6 +363,10 @@ const refreshStore=v=>{storeItems(v);storeHead(v);subs();show();const b=$("#arri
 const picked=()=>(document.querySelector('input[name="store"]:checked')||{}).value;
 document.querySelectorAll("#gate .gs").forEach(b=>b.addEventListener("click",()=>{refreshStore(picked());drawCart()}));
 subs();show();drawCart();storeHead(picked());
+// 문화점: 접수 중인 와인 예약이 눈에 보이게 안내 버튼을 둠 (발렌타인 버튼과 같은 모양, 마감 지나면 없음)
+{const w=D.items.filter(i=>resOn(i)&&i.cat==="와인"), box=document.querySelector("#askbox");if(FIX===MH&&box&&w.length){const v=el("button",{type:"button",textContent:"🍷 와인 예약 "+w.length+"종 · "+w[0].untilTxt+"까지 ›",onclick:()=>{setCat("예약");history.pushState({cat:"예약"},"");$("#cats").scrollIntoView()}});v.style.cssText="display:block;width:100%;border:0;font-size:15px;margin:10px 0;padding:13px;border-radius:14px;background:#6f2bd8;color:#fff;font-weight:900;word-break:keep-all";box.after(v)}}
+// 안내의 예약주류 문구: 접수 중인 예약이 있으면 바꿔 적음
+if(D.items.some(resOn)){const li=[...document.querySelectorAll("#help li")].find(x=>x.textContent.startsWith("지금 접수 중인 예약은 없어요"));if(li)li.textContent="지금 예약주류를 받고 있어요. '예약주류'에서 담아 주세요. 마감일은 상품에 표시돼요."}
 if(location.hash==="#reserve")setCat("예약");
 history.replaceState({cat},"");
 </script><script src="../xmas.js"></script></body></html>
