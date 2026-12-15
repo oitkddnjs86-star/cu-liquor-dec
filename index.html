@@ -123,7 +123,7 @@ const MH="CU 문화스타점", ORIG=new Map(D.items.map(i=>[i,{sold:i.sold,now:i
 const FIX=C.fixed||"CU 청주우미린중앙점";
 let mhSel=false;
 function storeItems(v){const m=mhSel=v===MH;D.items.forEach(i=>{Object.assign(i,ORIG.get(i));if(m){const q=i.mh||0;if(i.uj&&i.price!=null)i.deal=[i.deal,"문화점 가격은 답글 확인"].filter(Boolean).join(" · ");Object.assign(i,{sold:false,only:false,soon:false,coming:false,uj:false,arr:false,now:q>0,tag:q>0?"문화점 바로 구매"+(q<=2?` · 마지막 ${q}병`:""):"문화점 확인 후 답글"})}})}
-function storeHead(v){const m=v===MH;$("#title").textContent=m?C.title.replace("청주우미린중앙점"," 문화스타점").replace(/주류$/,"주류 예약"):C.title;let t=C.intro+(noRes()?"\n사전예약은 마감됐어요. 판매 중인 상품은 담아서 접수할 수 있어요.":"");if(m)t=t.replace(/\n🕒[^\n]*/,"")+`\n🕒 문화스타점 양주·와인 재고 확인: ${C.mhAsof} 기준 · 가격·행사는 점포마다 다를 수 있어 답글로 확인해 드려요`;$("#intro").textContent=t;const a=$("#arrive");if(a&&m)a.hidden=true}
+function storeHead(v){const m=v===MH;$("#title").textContent=m?"CU 문화스타점 · 12월 예약":C.title;let t=C.intro+(noRes()?"\n사전예약은 마감됐어요. 판매 중인 상품은 담아서 접수할 수 있어요.":"");if(m)t=t.replace(/\n🕒[^\n]*/,"")+`\n🕒 문화스타점 양주·와인 재고 확인: ${C.mhAsof} 기준 · 가격·행사는 점포마다 다를 수 있어 답글로 확인해 드려요`;$("#intro").textContent=t;const a=$("#arrive");if(a&&m)a.hidden=true}
 storeItems(FIX);
 let cat="", shown=[], viewSet=[], viewAt=0, cart={};
 try{const c=JSON.parse(localStorage.getItem(KEY)||"{}");for(const k in c)if(byId[k]&&!off(byId[k])&&c[k]>0)cart[k]=Math.min(99,c[k]|0)}catch(e){}
@@ -348,7 +348,7 @@ document.querySelectorAll("#gate .gs").forEach(b=>b.onclick=()=>{try{sessionStor
 setStore(FIX);
 {const m=FIX===MH,name=m?"문화스타점":"우미린중앙점",url=m?"../":"munhwa/",other=m?"우미린중앙점":"문화스타점";
 document.querySelector("#gate .gstore").textContent=m?"CU 문화스타점":"CU 청주우미린중앙점";
-const g=Object.assign(document.createElement("a"),{id:"otherstore",href:url,textContent:"🏪 "+(m?"우미린":"문화점"),title:other+" 주류 페이지"});g.setAttribute("aria-label",other+" 주류 페이지로 이동");document.querySelector("#swap").before(g);
+const g=Object.assign(document.createElement("a"),{id:"otherstore",href:url,textContent:"🏪 "+(m?"우미린":"문화점"),title:other+(m?" 주류":"")+" 페이지"});g.setAttribute("aria-label",other+(m?" 주류":"")+" 페이지로 이동");document.querySelector("#swap").before(g);
 document.querySelector("#pickline").append("📍 픽업: CU "+name);
 if(m){const a=document.querySelector('#bar a[href*="open.kakao"]');if(a)a.hidden=true;
  const ask=()=>{document.querySelector("#openCart").click();const t=document.querySelector("#memo");t.placeholder="문의할 상품을 적어 주세요 (예: 종량제봉투 20L 있나요?)";setTimeout(()=>{t.scrollIntoView({block:"center"});t.focus()},150)};
