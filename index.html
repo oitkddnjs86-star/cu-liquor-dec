@@ -122,7 +122,7 @@ const byId=Object.fromEntries(D.items.map(i=>[i.id,i]));
 const MH="CU 문화스타점", ORIG=new Map(D.items.map(i=>[i,{sold:i.sold,now:i.now,only:i.only,soon:i.soon,coming:i.coming,tag:i.tag,uj:i.uj,arr:i.arr,deal:i.deal}]));
 const FIX=C.fixed||"CU 청주우미린중앙점";
 let mhSel=false;
-function storeItems(v){const m=mhSel=v===MH;D.items.forEach(i=>{Object.assign(i,ORIG.get(i));if(m){const q=i.mh||0;if(i.uj&&i.price!=null)i.deal=[i.deal,"문화점 가격은 답글 확인"].filter(Boolean).join(" · ");Object.assign(i,{sold:false,only:false,soon:false,coming:false,uj:false,arr:false,now:q>0,tag:q>0?"문화점 바로 구매"+(q<=2?` · 마지막 ${q}병`:""):"문화점 확인 후 답글"})}})}
+function storeItems(v){const m=mhSel=v===MH;D.items.forEach(i=>{Object.assign(i,ORIG.get(i));if(m&&!i.val){const q=i.mh||0;if(i.uj&&i.price!=null)i.deal=[i.deal,"문화점 가격은 답글 확인"].filter(Boolean).join(" · ");Object.assign(i,{sold:false,only:false,soon:false,coming:false,uj:false,arr:false,now:q>0,tag:q>0?"문화점 바로 구매"+(q<=2?` · 마지막 ${q}병`:""):"문화점 확인 후 답글"})}})}
 function storeHead(v){const m=v===MH;$("#title").textContent=m?"CU 문화스타점 · 12월 예약":C.title;let t=C.intro+(noRes()?"\n사전예약은 마감됐어요. 판매 중인 상품은 담아서 접수할 수 있어요.":"");if(m)t=t.replace(/\n🕒[^\n]*/,"")+`\n🕒 문화스타점 양주·와인 재고 확인: ${C.mhAsof} 기준 · 가격·행사는 점포마다 다를 수 있어 답글로 확인해 드려요`;$("#intro").textContent=t;const a=$("#arrive");if(a&&m)a.hidden=true}
 storeItems(FIX);
 let cat="", shown=[], viewSet=[], viewAt=0, cart={};
@@ -135,7 +135,7 @@ const priceText=i=>i.price!=null?won(i.price):i.text;
 const live=at=>!!at&&Date.now()<Date.parse(at+"T00:00:00+09:00")+3*864e5, isNew=i=>!!i.arr&&live(i.arrAt), cl=i=>{const u=i.until||C.until;return !!(u&&Date.now()>Date.parse(u))};const off=i=>i.sold||(i.only&&cl(i));
 const resOn=i=>i.res&&!cl(i);
 // 재고가 있어 바로 살 수 있는 상품에는 예약 태그·마감 문구를 붙이지 않음 (품절·입고예정·예약 전용만 표시)
-const noRes=()=>D.items.filter(i=>i.res||i.only).every(cl), shutSub=s=>D.items.filter(i=>i.sub===s).every(i=>i.until&&cl(i));
+const noRes=()=>D.items.filter(i=>(i.res||i.only)&&!i.val).every(cl), shutSub=s=>D.items.filter(i=>i.sub===s).every(i=>i.until&&cl(i));
 const booking=i=>resOn(i)&&!!(i.only||i.sold||i.soon);
 const uj=i=>!!i.uj&&Date.now()<Date.parse("2027-01-01T00:00:00+09:00");
 function add(id,d){if(d>0&&off(byId[id]))return toast(byId[id].sold?"품절이에요":"예약이 마감됐어요");const lim=booking(byId[id])&&byId[id].left||99;if(d>0&&(cart[id]||0)>=lim)return toast("확보 수량 "+lim+"병까지 예약돼요");cart[id]=Math.max(0,Math.min(lim,(cart[id]||0)+d));if(!cart[id])delete cart[id];save();drawCart()}
@@ -157,8 +157,8 @@ function drawCart(){
  $("#openCart").textContent="예약 담기 "+ids.reduce((s,k)=>s+cart[k],0);
  $("#lines").replaceChildren(...ids.map(k=>{const i=byId[k],q=cart[k],t=lineTotal(i,q);
   if(t==null)unpriced=true;else total+=t; if(i.soon&&!i.only)soon=true; if(booking(i))res=true;
-  lines.push(`· ${i.name} x${q}${booking(i)?" [예약]":i.soon?" ["+i.tag+"]":""}`);
-  return el("div",{className:"line"},el("div",{},el("b",{textContent:i.name}),el("br"),el("span",{className:"sm",textContent:(uj(i)?(i.nm?"정상가 "+won(i.nm)+" · ":"")+"우중 특가 ":i.nm?"정상가 "+won(i.nm)+" · 행사가 ":"판매가 ")+(i.price!=null?won(i.price):i.text)+(booking(i)?" · 예약":i.soon?" · "+i.tag:"")}),el("br"),el("span",{className:"low",textContent:low(i)?"최저 "+won(low(i).v)+" ("+low(i).m+") · 1개 기준":""}),el("br"),el("span",{className:"sm",textContent:"담은 금액 "+(t!=null?won(t):i.text)})),
+  lines.push(`· ${i.name} x${q}${booking(i)||i.val?" [예약]":i.soon?" ["+i.tag+"]":""}`);
+  return el("div",{className:"line"},el("div",{},el("b",{textContent:i.name}),el("br"),el("span",{className:"sm",textContent:(uj(i)?(i.nm?"정상가 "+won(i.nm)+" · ":"")+"우중 특가 ":i.nm?"정상가 "+won(i.nm)+" · 행사가 ":"판매가 ")+(i.price!=null?won(i.price):i.text)+(booking(i)||i.val?" · 예약":i.soon?" · "+i.tag:"")}),el("br"),el("span",{className:"low",textContent:low(i)?"최저 "+won(low(i).v)+" ("+low(i).m+") · 1개 기준":""}),el("br"),el("span",{className:"sm",textContent:"담은 금액 "+(t!=null?won(t):i.text)})),
    el("button",{textContent:"−",onclick:()=>add(k,-1),ariaLabel:"빼기"}),el("span",{textContent:q}),el("button",{textContent:"+",onclick:()=>add(k,1),ariaLabel:"더하기"}))}));
  if(!ids.length)$("#lines").append(el("p",{textContent:"담은 상품이 없어요.",style:"padding:18px 0"}));
  const extra=unpriced?" + 묶음상품":"", live=Date.now()<Date.parse("2027-01-01T00:00:00+09:00"), units=[];
@@ -181,11 +181,12 @@ function drawCart(){
   if(methods.some(m=>m==="네이버페이"||m==="비씨카드"))notes.push("네이버페이·비씨카드 할인은 포켓CU 멤버십QR 스캔 후 적용돼요(1회 한도, 기간 내 5회).");
   if(methods.includes("청주페이"))notes.push("청주페이 금액은 10% 캐시백을 반영한 체감가예요.");
   if(methods.length>1)notes.push("결제수단별로 나눠 결제해 주세요.");
+  if(ids.some(k=>byId[k].val))notes.push("발렌타인 상품은 2027년 1월 중순부터 순차 입고돼요. 확정 답글을 받아야 예약이 되고, 조기 마감될 수 있어요.");
   if(unpriced)notes.push("하이볼 묶음 가격은 합계에서 뺐어요.");if(soon)notes.push(C.soonNote);if(res)notes.push(C.resNote)}
  $("#note").textContent=notes.join(" ");
  const memo=$("#memo").value.trim();
  const store=document.querySelector('input[name="store"]:checked');
- $("#msg").value=ids.length||memo?[FIX===MH&&!ids.length?"[상품문의]":"[주류예약]",...lines,...groups.map(g=>`${g.m}${g.m==="청주페이"?" 체감":""} ${won(g.pay)}`),...(units.length?[`일반 결제 ${won(total)}${extra}`,`나눠 결제 ${won(pay)}`,`청주페이 한번에 체감 ${won(once)}`]:[]),memo?"메모: "+memo:"",store?"픽업: "+store.value:""].filter(Boolean).join("\n"):"";
+ $("#msg").value=ids.length||memo?[FIX===MH&&!ids.length?"[상품문의]":ids.length&&ids.every(k=>byId[k].val)?"[발렌타인예약]":"[주류예약]",...lines,...groups.map(g=>`${g.m}${g.m==="청주페이"?" 체감":""} ${won(g.pay)}`),...(units.length?[`일반 결제 ${won(total)}${extra}`,`나눠 결제 ${won(pay)}`,`청주페이 한번에 체감 ${won(once)}`]:[]),memo?"메모: "+memo:"",store?"픽업: "+store.value:""].filter(Boolean).join("\n"):"";
 }
 // 1개 기준 최저가: 결제할인(12월)과 청주페이 체감가 중 싼 쪽
 function low(i){
@@ -206,7 +207,7 @@ function card(i){return el("div",{className:"card"},el("img",{src:i.img,alt:i.na
  el("div",{},el("span",{},el("span",{className:"tag"+(i.sold?" sold":i.soon?" soon":""),textContent:i.sold?"품절":i.coming?"입고예정":i.only&&cl(i)?"예약 마감":i.tag}),booking(i)?el("span",{className:"tag res",textContent:"예약 "+(i.untilShort||"12/10")+" 마감"}):"",booking(i)&&i.left?el("span",{className:"tag soon",textContent:i.left+"병 한정"}):"",uj(i)?el("span",{className:"tag uj",textContent:"우중 특가"}):""),el("b",{textContent:i.name}),...(resOn(i)&&i.price!=null?three(i):[el("span",{className:"pr",textContent:priceText(i)}),
   el("span",{className:"sm",textContent:[i.deal,i.pay].filter(Boolean).join(" · ")})]),both(i),el("button",{textContent:i.sold?"품절":off(i)?"예약 마감":"담기",disabled:off(i),onclick:()=>{add(i.id,1);toast(i.name+" 담았어요")}})))}
  // 첫 화면: 상품 대신 행사 테마 배너. 누르면 그 테마의 상품(담기·예약)이 열림
-const THEMES={"신규입고":["🆕 신규입고","새로 들어온 상품"],"예약":["📌 예약주류","지금 접수 중인 상품"],"양주":["🥃 양주","12월 행사"],"와인":["🍷 와인","12월 행사"],"사케":["🍶 사케","12월 행사"],"하이볼":["🥤 하이볼","12월 행사"],"맥주":["🍺 맥주","번들전용 우중특가 · 메가캔 · 상시 번들"]};
+const THEMES={"신규입고":["🆕 신규입고","새로 들어온 상품"],"예약":["📌 예약주류","지금 접수 중인 상품"],"양주":["🥃 양주","12월 행사"],"와인":["🍷 와인","12월 행사"],"사케":["🍶 사케","12월 행사"],"하이볼":["🥤 하이볼","12월 행사"],"발렌타인":["💝 발렌타인 예약","12/21 마감"],"맥주":["🍺 맥주","번들전용 우중특가 · 메가캔 · 상시 번들"]};
 function themes(){return C.cats.map(c=>{const l=D.items.filter(i=>!i.sold&&(c==="예약"?resOn(i):c==="신규입고"?isNew(i):i.cat===c));if(!l.length)return null;
  const t=(THEMES[c]||[c])[0], p=(C.posters||{})[c];
  return el("button",{type:"button",className:"theme",ariaLabel:t+" "+l.length+"종 보기",onclick:()=>{setCat(c);history.pushState({cat:c},"");$("#cats").scrollIntoView()}},p?el("img",{src:p,alt:t}):el("b",{textContent:t}),el("span",{className:"t"},el("small",{textContent:l.length+"종 · ▶ 눌러서 "+(noRes()?"보기":"예약")})))}).filter(Boolean)}
@@ -230,7 +231,7 @@ function show(){
  $("#lists").replaceChildren(...set.map((l,n)=>el("img",{src:l.img,alt:l.name,loading:"lazy",onclick:()=>open_(set,n)})));
 }
 function subs(){const list=[...new Set(cat==="예약"?D.items.filter(resOn).map(i=>i.rsub):D.items.filter(i=>!cat||(cat==="신규입고"?isNew(i):i.cat===cat)).map(i=>i.sub).filter(s=>!shutSub(s)))];$("#sub").replaceChildren(el("option",{value:"",textContent:"종류 전체"}),...list.map(s=>el("option",{value:s,textContent:s})))}
-["",...C.cats].filter(c=>(c!=="신규입고"||D.items.some(isNew))&&(c!=="예약"||D.items.some(resOn))).forEach(c=>$("#cats").append(el("button",{textContent:c==="예약"?"예약주류":c==="신규입고"?"🆕 신규입고":c||"전체",className:c?"":"on",value:c,onclick:()=>{if(cat===c)return;setCat(c);history.pushState({cat:c},"")}})));
+["",...C.cats].filter(c=>(c!=="신규입고"||D.items.some(isNew))&&(c!=="예약"||D.items.some(resOn))).forEach(c=>$("#cats").append(el("button",{textContent:c==="예약"?"예약주류":c==="신규입고"?"🆕 신규입고":c==="발렌타인"?"💝 발렌타인":c||"전체",className:c?"":"on",value:c,onclick:()=>{if(cat===c)return;setCat(c);history.pushState({cat:c},"")}})));
 function setCat(c){cat=c;[...$("#cats").children].forEach(b=>b.classList.toggle("on",b.value===c));subs();show()}
 ["#sub","#range","#stock","#sort"].forEach(s=>$(s).onchange=show);$("#q").oninput=show;
 function info(i){if(!i.id)return[];const out=[el("b",{textContent:i.name}),el("br"),el("span",{className:"sm",textContent:uj(i)?"우중 특가":i.price!=null&&i.normal&&i.price<i.normal?"12월 행사가":"판매가"}),el("span",{className:"big",textContent:priceText(i)})];
@@ -354,7 +355,7 @@ if(m){const a=document.querySelector('#bar a[href*="open.kakao"]');if(a)a.hidden
  const ask=()=>{document.querySelector("#openCart").click();const t=document.querySelector("#memo");t.placeholder="문의할 상품을 적어 주세요 (예: 종량제봉투 20L 있나요?)";setTimeout(()=>{t.scrollIntoView({block:"center"});t.focus()},150)};
  document.querySelector("#swap").hidden=true;const g2=document.querySelector('#gate a[href*="is.gd/cuwoomi"]');if(g2)g2.hidden=true;
  const box=Object.assign(document.createElement("section"),{id:"askbox"});box.innerHTML='<b>찾는 상품이 있나요?</b><span>주류 예약은 아래에서 담아 주세요. 목록에 없는 상품이나 일반상품은 문의로 남기면 답글로 알려드려요.</span><button type="button">💬 상품·일반상품 문의하기</button>';box.querySelector("button").onclick=ask;document.querySelector("#notice").after(box);
- if(Date.now()<Date.parse("2026-12-21T09:00:00+09:00")){const v=Object.assign(document.createElement("a"),{href:"https://oitkddnjs86-star.github.io/cu-reserve/?g=%EB%B0%9C%EB%A0%8C%ED%83%80%EC%9D%B8",textContent:"💝 2027 발렌타인 사전예약 120종 · 12/21 오전 9시까지 ›"});v.style.cssText="display:block;margin:10px 0;padding:13px;border-radius:14px;background:#d63a62;color:#fff;font-weight:900;text-align:center;text-decoration:none;word-break:keep-all";box.after(v)}
+ if(Date.now()<Date.parse("2026-12-21T09:00:00+09:00")){const v=Object.assign(document.createElement("button"),{type:"button",textContent:"💝 2027 발렌타인 사전예약 "+D.items.filter(i=>i.val).length+"종 · 12/21 오전 9시까지 ›",onclick:()=>{setCat("발렌타인");history.pushState({cat:"발렌타인"},"");document.querySelector("#cats").scrollIntoView()}});v.style.cssText="display:block;width:100%;border:0;font-size:15px;margin:10px 0;padding:13px;border-radius:14px;background:#d63a62;color:#fff;font-weight:900;text-align:center;text-decoration:none;word-break:keep-all";box.after(v)}
  const bar=Object.assign(document.createElement("button"),{type:"button",textContent:"상품 문의",onclick:ask});document.querySelector("#share").before(bar)}}
 try{if(sessionStorage.getItem("age"))enter()}catch(e){}
 $("#title").textContent=C.title;$("#intro").textContent=C.intro+(noRes()?"\n사전예약은 마감됐어요. 판매 중인 상품은 담아서 접수할 수 있어요.":"");$("#notice").textContent=C.notice||"";$("#notice").hidden=!C.notice;(function(){var A=C.arrivals,names=[];if(A&&A.groups)A.groups.forEach(function(g){if(live(g.at))names=names.concat(g.names)});if(!names.length)return;var b=$("#arrive"),lab=b.querySelector(".lab"),t=b.querySelector(".trk");lab.textContent="📦 신규입고소식";b.hidden=false;b.style.setProperty("--lab",lab.offsetWidth+"px");var m=names.join(" · ")+" 입고됐어요!\u3000\u3000";t.textContent=m+m;var w=t.scrollWidth/2;b.style.setProperty("--dur",Math.max(80,w/15)+"s");var bar=$("#bar");if(bar){document.body.style.paddingBottom=(parseFloat(getComputedStyle(document.body).paddingBottom)||0)+30+"px"}b.style.cursor="pointer";b.title="눌러서 신규 입고 상품 보기";b.onclick=function(){setCat("신규입고");history.pushState({cat:"신규입고"},"");$("#cats").scrollIntoView()}})();
