@@ -124,7 +124,9 @@ const byId=Object.fromEntries(D.items.map(i=>[i.id,i]));
 const MH="CU 문화스타점", ORIG=new Map(D.items.map(i=>[i,{sold:i.sold,now:i.now,only:i.only,soon:i.soon,coming:i.coming,tag:i.tag,uj:i.uj,arr:i.arr,deal:i.deal}]));
 const FIX=C.fixed||"CU 청주우미린중앙점";
 let mhSel=false;
-function storeItems(v){const m=mhSel=v===MH;D.items.forEach(i=>{Object.assign(i,ORIG.get(i));if(m&&!i.val){const q=i.mh||0;if(i.uj&&i.price!=null)i.deal=[i.deal,"문화점 가격은 답글 확인"].filter(Boolean).join(" · ");Object.assign(i,{sold:false,only:false,soon:false,coming:false,uj:false,arr:false,now:q>0,tag:q>0?"문화점 바로 구매"+(q<=2?` · 마지막 ${q}병`:""):"문화점 확인 후 답글"});const u=i.until||C.until;if(i.res&&!(q>0)&&(!u||Date.now()<Date.parse(u)))Object.assign(i,{only:true,tag:"예약 가능"})}})}
+// 하이볼·맥주·소주는 재고 수량(마지막 N병)을 보이지 않고 품절 여부만 표시
+const noCnt=i=>i.cat==="하이볼"||i.cat==="맥주"||/소주/.test(i.name);
+function storeItems(v){const m=mhSel=v===MH;D.items.forEach(i=>{Object.assign(i,ORIG.get(i));if(m&&!i.val){const q=i.mh||0;if(i.uj&&i.price!=null)i.deal=[i.deal,"문화점 가격은 답글 확인"].filter(Boolean).join(" · ");Object.assign(i,{sold:false,only:false,soon:false,coming:false,uj:false,arr:false,now:q>0,tag:q>0?"문화점 바로 구매"+(q<=2&&!noCnt(i)?` · 마지막 ${q}병`:""):"문화점 확인 후 답글"});if(noCnt(i)&&i.mh===0)Object.assign(i,{sold:true,now:false,tag:"품절"});const u=i.until||C.until;if(i.res&&!(q>0)&&(!u||Date.now()<Date.parse(u)))Object.assign(i,{only:true,tag:"예약 가능"})}})}
 function storeHead(v){const m=v===MH;$("#title").textContent=m?"CU 문화스타점 · 12월 예약":C.title;let t=C.intro+(noRes()?"\n사전예약은 마감됐어요. 판매 중인 상품은 담아서 접수할 수 있어요.":"");if(m)t=t.replace(/\n🕒[^\n]*/,"")+`\n🕒 문화스타점 양주·와인 재고 확인: ${C.mhAsof} 기준 · 가격·행사는 점포마다 다를 수 있어 답글로 확인해 드려요`;$("#intro").textContent=t;const a=$("#arrive");if(a&&m)a.hidden=true}
 storeItems(FIX);
 let cat="", shown=[], viewSet=[], viewAt=0, cart={};
