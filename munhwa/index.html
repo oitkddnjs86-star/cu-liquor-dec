@@ -365,7 +365,7 @@ setStore(FIX);
 document.querySelector("#gate .gstore").textContent=m?"CU 문화스타점":"CU 청주우미린중앙점";
 const g=Object.assign(document.createElement("a"),{id:"otherstore",href:url,textContent:"🏪 "+(m?"우미린":"문화점"),title:other+(m?" 주류":"")+" 페이지"});g.setAttribute("aria-label",other+(m?" 주류":"")+" 페이지로 이동");document.querySelector("#swap").before(g);
 document.querySelector("#pickline").append("📍 픽업: CU "+name);
-if(m){const a=document.querySelector('#bar a[href*="open.kakao"]');if(a)a.hidden=true;
+if(m){
  const ask=()=>{document.querySelector("#openCart").click();const t=document.querySelector("#memo");t.placeholder="문의할 상품을 적어 주세요 (예: 종량제봉투 20L 있나요?)";setTimeout(()=>{t.scrollIntoView({block:"center"});t.focus()},150)};
  document.querySelector("#swap").hidden=true;const g2=document.querySelector('#gate a[href*="is.gd/cuwoomi"]');if(g2)g2.hidden=true;
  const box=Object.assign(document.createElement("section"),{id:"askbox"});box.innerHTML='<b>찾는 상품이 있나요?</b><span>주류 예약은 아래에서 담아 주세요. 목록에 없는 상품이나 일반상품은 문의로 남기면 답글로 알려드려요.</span><button type="button">💬 상품·일반상품 문의하기</button>';box.querySelector("button").onclick=ask;document.querySelector("#notice").after(box);
