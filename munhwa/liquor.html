@@ -165,7 +165,7 @@ function drawCart(){
  $("#lines").replaceChildren(...ids.map(k=>{const i=byId[k],q=cart[k],t=lineTotal(i,q);
   if(t==null)unpriced=true;else total+=t; if(i.soon&&!i.only)soon=true; if(booking(i))res=true;
   lines.push(`· ${i.name} x${q}${booking(i)||i.val?" [예약]":i.soon?" ["+i.tag+"]":""}`);
-  return el("div",{className:"line"},el("div",{},el("b",{textContent:i.name}),el("br"),el("span",{className:"sm",textContent:(uj(i)?(i.nm?"정상가 "+won(i.nm)+" · ":"")+"우중 특가 ":i.nm?"정상가 "+won(i.nm)+" · 행사가 ":"판매가 ")+(i.price!=null?won(i.price):i.text)+(booking(i)||i.val?" · 예약":i.soon?" · "+i.tag:"")}),el("br"),el("span",{className:"low",textContent:low(i)?"최저 "+won(low(i).v)+" ("+low(i).m+") · 1개 기준":""}),el("br"),el("span",{className:"sm",textContent:"담은 금액 "+(t!=null?won(t):i.text)})),
+  return el("div",{className:"line"},el("div",{},el("b",{textContent:i.name}),el("br"),el("span",{className:"sm",textContent:(uj(i)?(i.nm?"정상가 "+won(i.nm)+" · ":"")+"특가 ":i.nm?"정상가 "+won(i.nm)+" · 행사가 ":"판매가 ")+(i.price!=null?won(i.price):i.text)+(booking(i)||i.val?" · 예약":i.soon?" · "+i.tag:"")}),el("br"),el("span",{className:"low",textContent:low(i)?"최저 "+won(low(i).v)+" ("+low(i).m+") · 1개 기준":""}),el("br"),el("span",{className:"sm",textContent:"담은 금액 "+(t!=null?won(t):i.text)})),
    el("button",{textContent:"−",onclick:()=>add(k,-1),ariaLabel:"빼기"}),el("span",{textContent:q}),el("button",{textContent:"+",onclick:()=>add(k,1),ariaLabel:"더하기"}))}));
  if(!ids.length)$("#lines").append(el("p",{textContent:"담은 상품이 없어요.",style:"padding:18px 0"}));
  const extra=unpriced?" + 묶음상품":"", live=Date.now()<Date.parse("2027-01-01T00:00:00+09:00"), units=[];
@@ -211,10 +211,10 @@ function three(i){const n=i.nm||i.normal||i.price, l=i.npay?{v:i.npay,m:"N-Pay"}
 // 두 점포 재고를 함께 보여 줌 (양주·와인). 문화점 값은 조회 시각 기준, 확인 안 되면 '확인 필요'
 function both(i){if(i.rsub==="27년 설 세트"||!["양주","와인","사케"].includes(i.cat))return "";const o=ORIG.get(i),u=o.sold?"품절":o.now?((o.tag||"").includes("마지막")?o.tag.replace("바로 구매 · ",""):"있음"):o.soon||o.coming?"입고예정":(o.tag||"").includes("바로 구매")?"바로 구매":"확인 필요",q=i.mh||0,m=q>2?"있음":q>0?`마지막 ${q}병`:"확인 필요";return el("span",{className:"sm both",textContent:`🏪 우미린 ${u} · 문화 ${m}`})}
 function card(i){return el("div",{className:"card"},el("span",{className:"imgw"},el("img",{src:i.img,alt:i.name,loading:"lazy",onclick:()=>open_(shown,shown.indexOf(i))}),i.flag?el("div",{className:"fl"},el("i",{textContent:i.flag}),el("small",{textContent:i.eng})):""),
- el("div",{},el("span",{},el("span",{className:"tag"+(i.sold?" sold":i.soon?" soon":""),textContent:i.sold?"품절":i.coming?"입고예정":i.only&&cl(i)?"예약 마감":i.tag}),i.tier?el("span",{className:"tag",textContent:i.tier}):"",booking(i)?el("span",{className:"tag res",textContent:"예약 "+(i.untilShort||"12/10")+" 마감"}):"",booking(i)&&i.left&&!i.hideN?el("span",{className:"tag soon",textContent:i.left+"병 한정"}):"",uj(i)?el("span",{className:"tag uj",textContent:"우중 특가"}):""),el("b",{textContent:i.name}),i.blurb?el("span",{className:"bl",textContent:i.blurb}):"",...(resOn(i)&&i.price!=null&&i.rsub!=="27년 설 세트"?three(i):[el("span",{className:"pr",textContent:priceText(i)}),
+ el("div",{},el("span",{},el("span",{className:"tag"+(i.sold?" sold":i.soon?" soon":""),textContent:i.sold?"품절":i.coming?"입고예정":i.only&&cl(i)?"예약 마감":i.tag}),i.tier?el("span",{className:"tag",textContent:i.tier}):"",booking(i)?el("span",{className:"tag res",textContent:"예약 "+(i.untilShort||"12/10")+" 마감"}):"",booking(i)&&i.left&&!i.hideN?el("span",{className:"tag soon",textContent:i.left+"병 한정"}):"",uj(i)?el("span",{className:"tag uj",textContent:"특가"}):""),el("b",{textContent:i.name}),i.blurb?el("span",{className:"bl",textContent:i.blurb}):"",...(resOn(i)&&i.price!=null&&i.rsub!=="27년 설 세트"?three(i):[el("span",{className:"pr",textContent:priceText(i)}),
   el("span",{className:"sm",textContent:[i.deal,i.pay,payRate(i)].filter(Boolean).join(" · ")})]),both(i),el("button",{textContent:i.sold?"품절":off(i)?"예약 마감":"담기",disabled:off(i),onclick:()=>{add(i.id,1);toast(i.name+" 담았어요")}})))}
  // 첫 화면: 상품 대신 행사 테마 배너. 누르면 그 테마의 상품(담기·예약)이 열림
-const THEMES={"신규입고":["🆕 신규입고","새로 들어온 상품"],"예약":["📌 예약주류","지금 접수 중인 상품"],"양주":["🥃 양주","12월 행사"],"와인":["🍷 와인","12월 행사"],"사케":["🍶 사케","12월 행사"],"하이볼":["🥤 하이볼","12월 행사"],"발렌타인":["💝 발렌타인 예약","12/21 마감"],"맥주":["🍺 맥주","번들전용 우중특가 · 메가캔 · 상시 번들"]};
+const THEMES={"신규입고":["🆕 신규입고","새로 들어온 상품"],"예약":["📌 예약주류","지금 접수 중인 상품"],"양주":["🥃 양주","12월 행사"],"와인":["🍷 와인","12월 행사"],"사케":["🍶 사케","12월 행사"],"하이볼":["🥤 하이볼","12월 행사"],"발렌타인":["💝 발렌타인 예약","12/21 마감"],"맥주":["🍺 맥주","번들전용 특가 · 메가캔 · 상시 번들"]};
 function payTiles(l){return PAYS.map(m=>{const n=l.filter(i=>payOf(i).includes(m)).length;if(!n)return null;const t="💳 "+m+" 결제할인",p=(C.posters||{})["결제할인:"+m];
  return el("button",{type:"button",className:"theme",ariaLabel:t+" "+n+"종 보기",onclick:()=>{setCat("결제할인");$("#sub").value=m;show();history.pushState({cat:"결제할인"},"");$("#cats").scrollIntoView()}},p?el("img",{src:p,alt:t}):el("b",{textContent:t}),el("span",{className:"t"},el("small",{textContent:n+"종 · "+PAYRATE[m]+" · ▶ 눌러서 보기"})))}).filter(Boolean)}
 function themes(){return C.cats.flatMap(c=>{const l=D.items.filter(i=>!i.sold&&(c==="예약"?resOn(i):c==="신규입고"?isNew(i):c==="결제할인"?payOf(i).length>0:i.cat===c));if(!l.length)return [];
@@ -228,7 +228,7 @@ function show(){
  if(so==="low")shown.sort((a,b)=>p(a)-p(b));if(so==="high")shown.sort((a,b)=>p(b)-p(a));if(so==="name")shown.sort((a,b)=>a.name.localeCompare(b.name,"ko"));
  const cards=shown.map(card);
  // 맥주 탭: 종류별로 제목을 달아 나눠 보여 줌
- if(cat==="맥주"&&!sub&&!so){const order=["번들전용 우중특가","생활맥주","메가캔","번들","전용잔 기획"],rank=s=>{const k=order.indexOf(s);return k<0?9:k},label={"번들전용 우중특가":"🔥 번들전용 맥주 · 우중특가","메가캔":"🍺 메가캔","생활맥주":"🍺 생활맥주","번들":"상시 번들","전용잔 기획":"전용잔 기획"};
+ if(cat==="맥주"&&!sub&&!so){const order=["번들전용 우중특가","생활맥주","메가캔","번들","전용잔 기획"],rank=s=>{const k=order.indexOf(s);return k<0?9:k},label={"번들전용 우중특가":"🔥 번들전용 맥주 · 특가","메가캔":"🍺 메가캔","생활맥주":"🍺 생활맥주","번들":"상시 번들","전용잔 기획":"전용잔 기획"};
   const pairs=shown.map((i,n)=>[i,cards[n]]).sort((a,b)=>rank(a[0].sub)-rank(b[0].sub));let last=null;cards.length=0;
   for(const [i,c] of pairs){if(i.sub!==last){last=i.sub;cards.push(el("h2",{className:"sec",textContent:label[i.sub]||i.sub}))}cards.push(c)}shown=pairs.map(p=>p[0])}
  $("#grid").replaceChildren(...cards);if(!shown.length)$("#grid").append(el("p",{textContent:"조건에 맞는 상품이 없어요."}));
@@ -254,7 +254,7 @@ function wineFilters(){$("#tier").value="";$("#cty").value="";const has=D.items.
  $("#cty").replaceChildren(el("option",{value:"",textContent:"국가 전체"}),...[...m.keys()].sort((a,c)=>cnt("eng",c)-cnt("eng",a)).map(e=>el("option",{value:e,textContent:m.get(e)+" "+(CK[e]||e)+" "+cnt("eng",e)})))}
 function setCat(c){cat=c;wineFilters();[...$("#cats").children].forEach(b=>b.classList.toggle("on",b.value===c));subs();show()}
 ["#sub","#range","#stock","#sort","#tier","#cty"].forEach(s=>$(s).onchange=show);$("#q").oninput=show;
-function info(i){if(!i.id)return[];const out=[el("b",{textContent:i.name}),el("br"),el("span",{className:"sm",textContent:uj(i)?"우중 특가":i.price!=null&&i.normal&&i.price<i.normal?"12월 행사가":"판매가"}),el("span",{className:"big",textContent:priceText(i)})];
+function info(i){if(!i.id)return[];const out=[el("b",{textContent:i.name}),el("br"),el("span",{className:"sm",textContent:uj(i)?"특가":i.price!=null&&i.normal&&i.price<i.normal?"12월 행사가":"판매가"}),el("span",{className:"big",textContent:priceText(i)})];
  if(i.normal&&i.price!=null&&i.price<i.normal)out.push(el("s",{textContent:"정상가 "+won(i.normal)}));
  if(i.npay)out.push(el("br"),el("span",{className:"np",textContent:"N-Pay 결제 시 "+won(i.npay)}));
  const extra=i.npay?"":[i.deal,i.pay].filter(Boolean).join(" · ");if(extra)out.push(el("span",{className:"sm",textContent:extra}));
