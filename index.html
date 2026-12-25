@@ -394,4 +394,11 @@ subs();show();drawCart();storeHead(picked());
 if(D.items.some(resOn)){const li=[...document.querySelectorAll("#help li")].find(x=>x.textContent.startsWith("지금 접수 중인 예약은 없어요"));if(li)li.textContent="지금 예약주류를 받고 있어요. '예약주류'에서 담아 주세요. 마감일은 상품에 표시돼요."}
 if(location.hash==="#reserve")setCat("예약");
 history.replaceState({cat},"");
-</script><script src="xmas.js"></script></body></html>
+</script><script src="xmas.js"></script><script>/*클릭·검색 기록(GoatCounter 이벤트). 이름·번호는 보내지 않음*/(()=>{const seen=new Set();
+const send=p=>{try{window.goatcounter&&window.goatcounter.count&&window.goatcounter.count({path:p,title:p,event:true})}catch(e){}};
+let t;document.addEventListener("input",e=>{if(e.target.id!=="q")return;clearTimeout(t);t=setTimeout(()=>{const v=e.target.value.trim().toLowerCase().slice(0,20);if(v.length<2||/\d{4}/.test(v.replace(/[\s-]/g,""))||seen.has(v))return;seen.add(v);send("검색: "+v)},1500)},true);
+document.addEventListener("click",e=>{const x=e.target,card=x.closest(".card"),name=card&&card.querySelector("img")&&card.querySelector("img").alt;
+if(name&&x.tagName==="IMG")send("상품 보기: "+name);
+else if(name&&x.closest("button"))send("담기: "+name);
+else if(x.closest("#vadd"))send("담기: "+document.querySelector("#vimg").alt);
+else{const b=x.closest("#cats button,.theme");if(b)send("탭: "+(b.value||(b.getAttribute("aria-label")||"전체").replace(/ \d+종 보기$/,"")))}},true)})();</script></body></html>
